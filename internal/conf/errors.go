@@ -1,0 +1,43 @@
+package conf
+
+import "iptv/pkg/apierr"
+
+// 错误码 iptv.*，页面词条 m.iptv.errors.* 提供各语言文字。params.field 指出出错的字段。
+var (
+	ErrBadField       = apierr.New("iptv.bad_field", "参数格式不正确")
+	ErrNameRequired   = apierr.New("iptv.name_required", "请填写频道名称")
+	ErrNameTooLong    = apierr.New("iptv.name_too_long", "名称太长")
+	ErrSourceRequired = apierr.New("iptv.source_required", "请至少填写一个节目源")
+	ErrTooManySources = apierr.New("iptv.too_many_sources", "节目源数量超过上限")
+	ErrBadSource      = apierr.New("iptv.bad_source", "节目源地址格式不正确")
+	ErrBadBind        = apierr.New("iptv.bad_bind", "绑定线路格式不正确")
+	ErrDirectSource   = apierr.New("iptv.direct_source", "直连频道只能填一个 http、https 或 rtsp 单播地址")
+	ErrMulticastBind  = apierr.New("iptv.multicast_bind", "组播节目源必须绑定组播上联")
+	ErrMulticastWAN   = apierr.New("iptv.multicast_wan", "组播节目源只能绑定组播上联，不能走外网线路")
+	ErrBadTime        = apierr.New("iptv.bad_time", "时间格式应为 时:分，如 04:30")
+	ErrNotYet         = apierr.New("iptv.not_yet", "该功能将在后续版本提供")
+	ErrBadIP          = apierr.New("iptv.bad_ip", "IP 地址格式不正确")
+	ErrBadMask        = apierr.New("iptv.bad_mask", "子网掩码不正确")
+	ErrBadGateway     = apierr.New("iptv.bad_gateway", "网关必须与 IP 地址在同一网段")
+	ErrBadVID         = apierr.New("iptv.bad_vid", "VLAN ID 应在 1–4094 之间")
+	ErrDupVID         = apierr.New("iptv.dup_vid", "同一网口上的 VLAN ID 重复")
+	ErrBadMAC         = apierr.New("iptv.bad_mac", "MAC 地址格式不正确（只能用单播地址，不能全 0）")
+	ErrDupMAC         = apierr.New("iptv.dup_mac", "同一网口上的接口 MAC 地址重复")
+	ErrDevName        = apierr.New("iptv.dev_name_long", "网口名太长，这个网口上不能再加同一 VLAN 的接口")
+	ErrSubRequired    = apierr.New("iptv.sub_required", "请至少添加一个接口")
+	ErrBadPort        = apierr.New("iptv.bad_port", "请选择网口")
+	ErrBadDHCPOption  = apierr.New("iptv.bad_dhcp_option", "DHCP 选项格式不正确")
+	ErrOutOfRange     = apierr.New("iptv.out_of_range", "数值超出范围")
+	ErrBadLogo        = apierr.New("iptv.bad_logo", "台标应为 128 KB 以内的 PNG、JPEG、GIF 或 WebP 图片")
+	ErrImportSource   = apierr.New("iptv.import_source", "请粘贴频道表或填写频道表地址（二选一）")
+	ErrBadMcAddr      = apierr.New("iptv.bad_mc_addr", "组播地址应在 224.0.1.0–239.255.255.255 之间")
+	ErrAVSyncAudio    = apierr.New("iptv.av_sync_audio", "音视频同步纠正需要重新编码音频，请选择音频编码格式")
+	ErrReplayDirect   = apierr.New("iptv.replay_direct", "直连频道网关不转发，不能网关录制，可以用运营商回看")
+	ErrReplaySource   = apierr.New("iptv.replay_source", "运营商回看要主源是 http、https 或 rtsp 单播地址，或者回看地址模板写完整地址")
+	ErrReplayTemplate = apierr.New("iptv.replay_template", "回看地址模板太长（最多 1024 个字符）")
+	// 回看地址模板的具体毛病（IPTV 1.4.0 起分开报，原来都报 iptv.replay_template）
+	ErrReplayTplSpace  = apierr.New("iptv.replay_tpl_space", "回看地址模板里有空格，请去掉（从别处复制时容易带上）")
+	ErrReplayTplBrace  = apierr.New("iptv.replay_tpl_brace", "回看地址模板的花括号要用英文半角的 { }，不能用中文的 ｛ ｝")
+	ErrReplayTplStart  = apierr.New("iptv.replay_tpl_start", "回看地址模板缺少开始时间占位：时间要写成 {start}（北京时间）、{start_utc} 或 {utc}，不要填具体时间")
+	ErrReplayTplPrefix = apierr.New("iptv.replay_tpl_prefix", "回看地址模板要以 {url}（主源地址）或完整地址（http://、https://、rtsp://、rtspt://）开头")
+)

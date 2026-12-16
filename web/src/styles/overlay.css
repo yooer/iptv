@@ -1,0 +1,153 @@
+/* 浮层：下拉菜单、悬停提示、抽屉、弹窗、提示消息、保存栏 */
+
+/* ---------- 下拉菜单 / 弹出面板 ---------- */
+.pop {
+  position: absolute; z-index: 60; min-width: 200px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--card-bd); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+  animation: zq-pop .12s ease;
+}
+.pop-h { padding: 8px 10px 6px; font-size: var(--fs-12); color: var(--text-3); }
+.pop-it {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--text); font-size: var(--fs-13); text-align: left; text-decoration: none;
+}
+.pop-it:hover, .pop-it:focus-visible { background: var(--surface-2); color: var(--text); outline: 0; }
+.pop-it .zq-icon { color: var(--text-2); }
+.pop-it.danger, .pop-it.danger .zq-icon { color: var(--danger); }
+.pop-sep { height: 1px; margin: 6px 4px; background: var(--line); }
+
+/* ---------- 悬停提示（图标栏等：深色小标签带小三角） ---------- */
+.zq-tip {
+  position: fixed; z-index: 90; pointer-events: none; max-width: 260px;
+  padding: 5px 9px; border-radius: 5px; background: var(--tip-bg); color: #fff; font-size: 12.5px; line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18); white-space: nowrap;
+}
+.zq-tip.right::before { content: ""; position: absolute; left: -5px; top: 50%; margin-top: -5px; border: 5px solid transparent; border-left: 0; border-right-color: var(--tip-bg); }
+
+/* ---------- 遮罩 ---------- */
+.scrim { position: fixed; inset: 0; z-index: 70; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; touch-action: none; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+/* ---------- 抽屉（详情、编辑） ---------- */
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: 440px; max-width: 100%;
+  display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain;
+  background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-pop);
+  transform: translateX(102%); transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+.drawer.show { transform: none; }
+.drawer.wide { width: 640px; }
+.dr-h { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.dr-h h3 { font-size: var(--fs-16); }
+.dr-h p { margin: 2px 0 0; font-size: var(--fs-12); color: var(--text-3); }
+.dr-h .icon-btn { margin-left: auto; }
+.dr-b { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px; display: flex; flex-direction: column; gap: var(--sp-4); }
+/* 抽屉分节（DrawerSection）：标题左侧主色竖条 + 右侧小按钮（负责人 2026-12-11：分节要有标识，区分明显；节和节之间不加横线，节多时太乱） */
+.dr-sec h4 { position: relative; margin: 0 0 10px; padding-left: 10px; font-size: var(--fs-13); font-weight: 600; color: var(--text-2); line-height: 18px; }
+.dr-sec h4::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 2px; background: var(--accent); }
+.dr-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 20px; }
+.dr-sec-h h4 { margin: 0; }
+.dr-sec-a { display: flex; align-items: center; gap: 4px; }
+.dr-sec-a .btn { height: 24px; padding: 0 6px; font-size: var(--fs-12); }
+.dr-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface); }
+/* 抽屉组件（components/Drawer.vue）：标题前的图标、二级抽屉的“返回”、底部左侧的危险操作 */
+.dr-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--surface-3); color: var(--text-2); }
+.dr-h .dr-tt { flex: 1; min-width: 0; }
+.dr-h .dr-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.dr-h .dr-tt h3 { overflow-wrap: anywhere; }
+.dr-h .icon-btn { flex: none; margin-left: 0; }
+.dr-back { display: inline-flex; align-items: center; gap: 2px; align-self: center; height: 28px; padding: 0 8px 0 4px; border: 0; border-radius: var(--r-sm); background: none; color: var(--accent); font-size: var(--fs-13); }
+.dr-back:hover { background: var(--accent-soft); }
+.dr-foot .start { margin-right: auto; }
+/* 二级抽屉打开时，下面一层向左让出一点、变暗，表示还在后面 */
+.drawer.under { transform: translateX(-28px); }
+.drawer.under::after { content: ""; position: absolute; inset: 0; background: var(--scrim); pointer-events: none; }
+.scrim.clear { background: transparent; }
+/* 只能用按钮关闭：点遮罩或按 Esc 时轻轻晃一下提示 */
+.drawer.nudge { animation: zq-dr-nudge .3s ease-in-out; }
+@keyframes zq-dr-nudge { 0%, 100% { translate: 0; } 30% { translate: -8px; } 60% { translate: 3px; } }
+/* 打开、关闭的过渡（Vue Transition：dr-*） */
+.drawer.dr-enter-active, .drawer.dr-leave-active { transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.drawer.dr-enter-from, .drawer.dr-leave-to { transform: translateX(102%); }
+.scrim.fade-enter-active, .scrim.fade-leave-active { transition: opacity .2s; }
+.scrim.fade-enter-from, .scrim.fade-leave-to { opacity: 0; }
+/* 弹窗或抽屉打开时背后页面不滚动 */
+body.zq-ov-lock { overflow: hidden; }
+
+/* ---------- 弹窗（新增、修改、确认）：只能点按钮关闭，点遮罩只抖动提示 ---------- */
+.modal-wrap { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: var(--scrim); animation: zq-fade-in .15s ease; }
+.modal {
+  width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--card-bd); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+}
+.modal.sm { width: min(400px, calc(100vw - 24px)); }
+.modal.lg { width: min(760px, calc(100vw - 24px)); }
+.modal.xl { width: min(1000px, calc(100vw - 24px)); }
+.modal-h { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
+.modal-h h3 { font-size: 15px; }
+.modal-b { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 18px; }
+.modal-f { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.modal.nudge { animation: zq-nudge .25s ease-in-out; }
+.modal-b > p:last-child { margin-bottom: 0; }
+@keyframes zq-nudge { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.02); } 60% { transform: scale(.99); } }
+@keyframes zq-fade-in { from { opacity: 0; } }
+
+/* ---------- 提示消息：顶部居中；成功自动消失，错误常驻带关闭按钮 ---------- */
+.toasts { position: fixed; top: calc(var(--top-h) + 12px); left: 50%; z-index: 95; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+.toast {
+  display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 9px 14px; pointer-events: auto;
+  border-radius: var(--r-md); background: var(--text); color: var(--bg); font-size: var(--fs-13); line-height: 1.5;
+  box-shadow: var(--shadow-pop); animation: zq-pop .16s ease;
+}
+.toast .zq-icon { flex: none; }
+.toast.ok .zq-icon { color: var(--ok); }
+.toast.warn .zq-icon { color: var(--warn); }
+.toast.bad { background: var(--surface); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--card-bd)); }
+.toast .x { display: grid; place-items: center; margin: -4px -6px -4px 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; opacity: .7; }
+.toast .x:hover { opacity: 1; background: var(--danger-soft); }
+
+/* ---------- 保存栏：有未保存的改动时从底部升起 ---------- */
+.savebar {
+  position: fixed; z-index: 40; bottom: 20px; left: calc(var(--content-left, 0px) + 32px); right: 32px; max-width: 860px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 18px;
+  background: var(--surface); border: 1px solid var(--card-bd); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+  transform: translateY(140%); opacity: 0; transition: .25s cubic-bezier(.2, .8, .2, 1); pointer-events: none;
+}
+.savebar.show { transform: none; opacity: 1; pointer-events: auto; }
+.savebar .msg { display: flex; align-items: center; gap: 10px; font-size: var(--fs-13); }
+.savebar .btns { flex: none; }
+/* 保存栏升起时内容区底部留出空间（SaveBar 组件给 body 加 zq-has-save） */
+body.zq-has-save .zq-content { padding-bottom: 110px; }
+
+/* ---------- 悬停详情浮层（components/HoverCard.vue） ---------- */
+.zq-hover { position: relative; display: inline-block; }
+.zq-hover.zq-hover-block { display: block; }
+.zq-hover-pop {
+  position: absolute; z-index: 60; left: 50%; transform: translateX(-50%); min-width: 240px; max-width: min(380px, calc(100vw - 16px));
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--card-bd); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+  color: var(--text); font-size: var(--fs-13); text-align: left; white-space: normal; animation: zq-pop .12s ease;
+}
+.zq-hover-bottom { top: 100%; margin-top: 6px; }
+.zq-hover-top { bottom: 100%; margin-bottom: 6px; }
+.zq-hover-bottom-start { top: 100%; margin-top: 6px; left: 0; transform: none; }
+.zq-hover-pop::before { content: ""; position: absolute; left: 0; right: 0; height: 8px; top: -8px; }
+.zq-hover-top::before { top: auto; bottom: -8px; }
+
+@media (max-width: 760px) {
+  .drawer { width: 100%; border-left: 0; transform: translateY(100%); }
+  .drawer.show { transform: none; }
+  .drawer.wide { width: 100%; }
+  .drawer.under { transform: none; }
+  .drawer.dr-enter-from, .drawer.dr-leave-to { transform: translateY(100%); }
+  .dr-h { padding: 14px 16px; }
+  .dr-b { padding: 16px; }
+  .dr-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .dr-ic { display: none; }
+  .savebar { left: 12px; right: 12px; bottom: 76px; padding: 8px 8px 8px 14px; }
+  .savebar .msg { min-width: 0; }
+  body.zq-has-save .zq-content { padding-bottom: 160px; }
+  .toasts { top: calc(var(--top-h) + 8px); }
+}
+/* 放到 body 下的悬停浮层（HoverCard fixed）：位置由组件按屏幕坐标计算 */
+.zq-hover-pop.zq-hover-fixed { position: fixed; z-index: 66; transform: none; margin: 0; }

@@ -1,0 +1,22 @@
+{
+  "name": "zhuoqu-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint:svg": "node scripts/check-no-inline-svg.mjs"
+  },
+  "dependencies": {
+    "apexcharts": "3.54.1",
+    "qrcode-generator": "2.0.4",
+    "vue": "^3.5.44",
+    "vue-i18n": "11.4.16",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^5.4.11"
+  }
+}

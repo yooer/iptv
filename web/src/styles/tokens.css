@@ -1,0 +1,112 @@
+/* 设计变量：颜色、间距、圆角、字号、框架尺寸。
+   深色有两种触发方式：跟随系统（prefers-color-scheme），或 <html data-theme="dark"> 手动指定；
+   手动选了浅色（data-theme="light"）时不跟随系统。 */
+:root {
+  /* 中性色 */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fa;
+  --surface-3: #eff1f4;
+  --border: #e3e6eb;
+  --border-strong: #cdd2da;
+  --line: #e4e6ea;          /* 框架分隔线、表格行线 */
+  --card-bd: #e3e5e9;       /* 卡片边框 */
+  --text: #19202c;
+  --text-2: #566072;
+  --text-3: #8a93a3;
+  --head: #20242b;          /* 标题、表头 */
+  /* 主色与状态色：红＝故障，橙＝需要留意，绿＝正常，灰＝未使用，蓝＝普通信息和操作 */
+  --accent: #2f6be4;
+  --accent-hover: #2559c7;
+  --accent-soft: #eaf0fc;
+  --accent-ink: #ffffff;
+  --ok: #1c9a62;
+  --ok-soft: #e5f5ed;
+  --warn: #c9820a;
+  --warn-soft: #fcf2e1;
+  --danger: #d44848;
+  --danger-soft: #fbeaea;
+  /* 图表数据系列 */
+  --s-down: #2f6be4;
+  --s-up: #17a2a0;
+  --s-conn: #7c66dc;
+  --s-lat: #d9822b;
+  --s-band: rgba(212, 72, 72, .10);
+  --grid: #edeff2;
+  /* 网口、接口的角色色：外网（主色蓝）、内网（青）、被业务模块占用（紫） */
+  --role-wan: var(--accent); --role-wan-soft: var(--accent-soft);
+  --role-lan: #0b8797; --role-lan-soft: #e2f3f5; --role-lan-ink: #ffffff;
+  --role-biz: #7458cf; --role-biz-soft: #eeeafb;
+  /* 框架 */
+  --rail-bg: #ffffff;
+  --rail-ic: #7d8590;
+  --sub-bg: #ffffff;
+  --tip-bg: #2b3038;
+  --shadow-pop: 0 8px 28px rgba(20, 28, 45, .10), 0 1px 3px rgba(20, 28, 45, .06);
+  --scrim: rgba(18, 22, 30, .28);
+
+  /* 间距 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  /* 圆角 */
+  --r-sm: 6px; --r-md: 8px; --r-lg: 10px; --r-pill: 999px;
+  /* 字号 */
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-18: 18px; --fs-20: 20px; --fs-24: 24px;
+  /* 框架尺寸 */
+  --rail-w: 50px;
+  --sub-w: 220px;
+  --top-h: 50px;
+  --content-max: 1480px;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --num: "Inter", "SF Pro Text", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+/* 深色：跟随系统（没有手动选浅色时） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1014; --surface: #15181e; --surface-2: #1a1e25; --surface-3: #21262e;
+    --border: #252a33; --border-strong: #353c47; --line: #272b33; --card-bd: #2a2f37;
+    --text: #e7eaf0; --text-2: #a3abb9; --text-3: #6d7686; --head: #e8eaee;
+    --accent: #5a8cf2; --accent-hover: #7aa3f5; --accent-soft: rgba(90, 140, 242, .14); --accent-ink: #0e1014;
+    --ok: #3bbf83; --ok-soft: rgba(59, 191, 131, .13);
+    --warn: #e9a53d; --warn-soft: rgba(233, 165, 61, .13);
+    --danger: #ee6b6b; --danger-soft: rgba(238, 107, 107, .13);
+    --s-down: #5a8cf2; --s-up: #2ec4c1; --s-conn: #9c8af0; --s-lat: #ee9a4a; --s-band: rgba(238, 107, 107, .13);
+    --grid: #1f242c;
+    --role-lan: #3cc0cf; --role-lan-soft: rgba(60, 192, 207, .14); --role-lan-ink: #0e1014;
+    --role-biz: #a491f3; --role-biz-soft: rgba(164, 145, 243, .15);
+    --rail-bg: #171a20; --rail-ic: #8b939e; --sub-bg: #171a20; --tip-bg: #3a404a;
+    --shadow-pop: 0 10px 32px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .4);
+    --scrim: rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+
+/* 深色：手动指定（与上面同一组值） */
+:root[data-theme="dark"] {
+  --bg: #0e1014; --surface: #15181e; --surface-2: #1a1e25; --surface-3: #21262e;
+  --border: #252a33; --border-strong: #353c47; --line: #272b33; --card-bd: #2a2f37;
+  --text: #e7eaf0; --text-2: #a3abb9; --text-3: #6d7686; --head: #e8eaee;
+  --accent: #5a8cf2; --accent-hover: #7aa3f5; --accent-soft: rgba(90, 140, 242, .14); --accent-ink: #0e1014;
+  --ok: #3bbf83; --ok-soft: rgba(59, 191, 131, .13);
+  --warn: #e9a53d; --warn-soft: rgba(233, 165, 61, .13);
+  --danger: #ee6b6b; --danger-soft: rgba(238, 107, 107, .13);
+  --s-down: #5a8cf2; --s-up: #2ec4c1; --s-conn: #9c8af0; --s-lat: #ee9a4a; --s-band: rgba(238, 107, 107, .13);
+  --grid: #1f242c;
+  --role-lan: #3cc0cf; --role-lan-soft: rgba(60, 192, 207, .14); --role-lan-ink: #0e1014;
+  --role-biz: #a491f3; --role-biz-soft: rgba(164, 145, 243, .15);
+  --rail-bg: #171a20; --rail-ic: #8b939e; --sub-bg: #171a20; --tip-bg: #3a404a;
+  --shadow-pop: 0 10px 32px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .4);
+  --scrim: rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+/* 手机宽度 */
+@media (max-width: 760px) {
+  :root { --sub-w: 0px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root { --sub-w: 200px; }
+}

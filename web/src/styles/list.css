@@ -1,0 +1,123 @@
+/* 统一列表（components/ZqList.vue）和分页（components/Pager.vue） */
+
+/* ---------- 列表卡片 ---------- */
+.zl { min-width: 0; }
+/* 不用 overflow: hidden（工具栏里的日期、下拉浮层要能伸出卡片）：首尾两块自己带圆角 */
+.zl > :first-child { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+.zl > :last-child { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+.zl > .card-h { padding-bottom: 12px; }
+.zl > .card-h + .tbl-tools { border-top: 1px solid var(--line); }
+.zl .tbl-tools .tt-l { flex: 1 1 auto; min-width: 0; }
+.zl .tbl-tools .tt-r { justify-content: flex-end; }
+.zl .tbl-tools .seg { flex: none; }
+/* 导入、导出：无边框小按钮；新建：主色文字按钮 */
+.zl .btn.zl-io { height: 30px; padding: 0 8px; border-color: transparent; background: none; color: var(--text-2); }
+.zl .btn.zl-io:hover { background: var(--surface-3); color: var(--text); }
+.zl .btn.zl-add { height: 30px; padding: 0 8px; border-color: transparent; background: none; color: var(--accent); font-weight: 500; }
+.zl .btn.zl-add:hover { background: var(--accent-soft); }
+/* 批量操作条（有勾选时替换工具栏） */
+.zl .bulk { min-height: 55px; }
+.zl .bulk .btn { height: 28px; }
+.zl .bulk .grow { flex: 1; }
+/* 表头吸顶：列表在自己的滚动区域里，桌面上最高一屏 */
+.zl-scroll { overflow: auto; }
+.zl-tbl thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); border-bottom: 0; }
+@media (min-width: 761px) {
+  .zl-scroll.cap { max-height: calc(100vh - 230px); overscroll-behavior: contain; }
+}
+.zl-tbl.click tbody tr:not(.zl-empty) { cursor: pointer; }
+.zl-tbl.click tbody tr.zl-ro { cursor: default; }
+.zl-tbl tbody tr[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 折叠后只剩标题 */
+.zl.folded > .card-h { padding-bottom: 16px; }
+/* 可排序的表头：表头文字是按钮，当前排序列显示主色箭头，其他列悬停时显示淡箭头；
+   箭头放在单元格的内边距里（绝对定位），不占列宽，加了排序的列不会因此变宽 */
+.zl-sort { position: relative; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.zl-sort .zq-icon { position: absolute; left: 100%; top: 50%; margin: -6px 0 0 1px; opacity: 0; color: var(--text-3); transition: opacity .1s; }
+.zl-tbl th.r .zl-sort .zq-icon { left: auto; right: 100%; margin: -6px 1px 0 0; }
+.zl-sort:hover .zq-icon, .zl-sort:focus-visible .zq-icon { opacity: 1; }
+.zl-sort.on { color: var(--accent); }
+.zl-sort.on .zq-icon { opacity: 1; color: var(--accent); }
+/* 手机宽度的排序下拉（电脑上用表头排序） */
+.zl-msort { display: none; align-items: center; gap: 2px; }
+.zl-msort .sel { width: auto; }
+.zl-tbl tbody tr.picked > td { background: var(--accent-soft); }
+.zl-tbl td.ck input, .zl-tbl th.ck input { vertical-align: middle; }
+/* 行内操作：编辑 / 删除文字链接；电脑上一直带文字，手机宽度才只显示图标（决定 2026-11-22） */
+.zl-tbl th.zl-opc, .zl-tbl td.zl-opc { width: 1%; white-space: nowrap; text-align: right; }
+.zl-ops { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.zl-ops .btn { height: 26px; padding: 0 6px; gap: 4px; }
+/* 行内操作（文字链接）：12px、500，带图标 */
+.tbl td .btn.link { font-size: var(--fs-12); font-weight: 500; }
+.zl-tbl .zl-empty > td, .zl-tbl .zl-empty:hover > td { padding: 0; background: var(--surface); cursor: default; }
+.zl-tbl .zl-loading > td { padding: 28px 12px; text-align: center; color: var(--text-3); }
+.zl .tbl-foot { padding-top: 8px; padding-bottom: 8px; }
+/* 删除确认里的引用位置 */
+.zl-refs { margin: 6px 0 0; padding-left: 16px; font-size: var(--fs-12); line-height: 1.8; }
+.zl-names b { font-weight: 600; }
+/* 导入：列顺序说明 */
+.zl-fmt { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-12); overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  /* 中等宽度：搜索框窄一点，工具栏尽量一行放下（导入、导出等按钮仍带文字） */
+  .zl .tbl-tools .search-box { width: 220px; }
+}
+
+/* ---------- 手机：每行一张卡片（列名由 ZqList 写在 data-label 上） ---------- */
+@media (max-width: 760px) {
+  .zl .tbl-tools .tt-l { flex-basis: 100%; }
+  .zl .tbl-tools .search-box { width: 100%; }
+  .zl .tbl-tools .tt-r { width: 100%; justify-content: flex-start; }
+  .zl .btn.zl-io .t { display: none; }
+  .zl-ops .btn .t { display: none; }
+  .zl-ops .btn:has(.t) { width: 28px; padding: 0; justify-content: center; }
+  .zl-msort { display: inline-flex; }
+  .zl-scroll.cards { overflow: visible; }
+  .zl-tbl.cards, .zl-tbl.cards > tbody { display: block; width: 100%; }
+  .zl-tbl.cards > thead { display: none; }
+  .zl-tbl.cards > tbody > tr {
+    position: relative; display: block; margin: 10px 12px; padding: 6px 12px;
+    border: 1px solid var(--card-bd); border-radius: var(--r-md); background: var(--surface);
+  }
+  .zl-tbl.cards.sel-on > tbody > tr:not(.zl-empty):not(.zl-loading) { padding-left: 40px; }
+  .zl-tbl.cards > tbody > tr > td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
+    padding: 6px 0; border: 0; background: transparent; white-space: normal; text-align: right; overflow-wrap: anywhere;
+  }
+  .zl-tbl.cards > tbody > tr > td + td:not(.ck) { border-top: 1px dashed var(--line); }
+  .zl-tbl.cards > tbody > tr > td.ck + td { border-top: 0; }
+  .zl-tbl.cards > tbody > tr > td::before {
+    content: attr(data-label); flex: 0 0 auto; max-width: 45%; color: var(--text-3); font-size: var(--fs-12); text-align: left;
+  }
+  .zl-tbl.cards > tbody > tr > td[data-label=""] { justify-content: flex-start; text-align: left; }
+  .zl-tbl.cards > tbody > tr > td[data-label=""]::before { content: none; }
+  .zl-tbl.cards > tbody > tr > td.ck { position: absolute; left: 12px; top: 12px; padding: 0; border: 0; }
+  .zl-tbl.cards > tbody > tr > td.zl-opc { justify-content: flex-end; width: auto; }
+  .zl-tbl.cards > tbody > tr.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .zl-tbl.cards > tbody > tr.picked > td { background: transparent; }
+  .zl-tbl.cards > tbody > tr.zq-row-fault { border-color: var(--danger); background: var(--danger-soft); }
+  .zl-tbl.cards > tbody > tr.zq-row-fault > td, .zl-tbl.cards > tbody > tr.zq-row-warn > td { background: transparent; }
+  .zl-tbl.cards > tbody > tr.zq-row-warn { background: var(--warn-soft); }
+  .zl-tbl.cards > tbody > tr:hover { background: var(--surface); }
+  .zl-tbl.cards > tbody > tr.zl-empty, .zl-tbl.cards > tbody > tr.zl-loading { margin: 0; padding: 0; border: 0; }
+  .zl-tbl.cards > tbody > tr.zl-empty > td, .zl-tbl.cards > tbody > tr.zl-loading > td { display: block; }
+  .zl-tbl.cards td > .inp, .zl-tbl.cards td > .sel, .zl-tbl.cards td > .zq-field { flex: 0 1 60%; min-width: 0; }
+}
+
+/* ---------- 分页 ---------- */
+.pager { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; width: 100%; font-size: var(--fs-12); color: var(--text-3); }
+.pager .sel { height: 28px; font-size: var(--fs-12); }
+.pager-nums { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.pager-nums button {
+  min-width: 28px; height: 28px; padding: 0 6px; display: inline-grid; place-items: center;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); font: 500 var(--fs-12) var(--num); font-variant-numeric: tabular-nums;
+}
+.pager-nums button:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+.pager-nums button.on { background: var(--accent-soft); color: var(--accent); }
+.pager-nums button:disabled { opacity: .4; cursor: default; }
+.pager-nums .gap { min-width: 20px; text-align: center; }
+.pager-jump { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pager-jump .inp { width: 60px; height: 28px; font-size: var(--fs-12); }
+@media (max-width: 760px) {
+  .pager-nums { margin-left: 0; width: 100%; justify-content: center; order: 3; }
+  .pager-jump { display: none; }
+}

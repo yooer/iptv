@@ -1,0 +1,208 @@
+/* 小部件：用量条（Meter）、网口连接状态（LinkBadge）、外网状态（WanBadge） */
+
+/* ---------- 用量条：固定长度，各行对齐；超过 warn 变橙、超过 fault 变红 ---------- */
+.meter { display: inline-flex; align-items: center; gap: 8px; min-width: 0; vertical-align: middle; }
+.meter > .bar { flex: 0 0 96px; }
+.meter-t { font: var(--fs-12) var(--num); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+.meter.warn .meter-t { color: var(--warn); font-weight: 600; }
+.meter.bad .meter-t { color: var(--danger); font-weight: 600; }
+
+/* ---------- 网口连接状态：按速率着色（需求文档规定的颜色），有收发时闪烁 ---------- */
+:root {
+  --link-down: var(--text-3);
+  --link-100m: #e09a10;   /* 100M 琥珀 */
+  --link-1g: #2a9d4b;     /* 1000M 绿 */
+  --link-2g5: #1595a8;    /* 2.5G / 5G 青 */
+  --link-10g: #6f42c1;    /* 10G 蓝紫 */
+  --link-25g: #4c3cc9;    /* 25G 及以上 靛蓝 */
+  --link-error: var(--danger);
+  --wan-on: #58cba5;      /* 外网已连接（薄荷绿） */
+  --wan-off: #dc3545;     /* 外网未连接 */
+}
+.zq-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--fs-12); }
+.zq-link-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.zq-link-down { color: var(--link-down); }
+.zq-link-100m { color: var(--link-100m); }
+.zq-link-1g { color: var(--link-1g); }
+.zq-link-2g5 { color: var(--link-2g5); }
+.zq-link-10g { color: var(--link-10g); }
+.zq-link-25g { color: var(--link-25g); }
+.zq-link-error { color: var(--link-error); }
+.zq-link-media { margin-left: 2px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 10px; line-height: 14px; opacity: .85; }
+.zq-link-error .zq-link-dot { animation: zq-blink 1.6s infinite; }
+.zq-link-blink .zq-link-dot { animation: zq-blink .8s infinite; }
+@keyframes zq-blink { 50% { opacity: .25; } }
+
+/* ---------- 外网状态 ---------- */
+.zq-wan-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 4px; color: #fff; font-size: var(--fs-12); white-space: nowrap; }
+.zq-wan-badge.on { background: var(--wan-on); }
+.zq-wan-badge.off { background: var(--wan-off); }
+
+/* ---------- 物理网口（components/NicPort.vue）：电口 / 光口外形，按速率着色；悬停浮起 ---------- */
+:root {
+  --nic-shell: #d3d7dd; --nic-bezel: #e9ecf0; --nic-edge: #b7bec7; --nic-hole: #1f242b; --nic-pin: #d6a84a; --nic-lc: #3a4250; --nic-led-off: #a3aab4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --nic-shell: #4a525e; --nic-bezel: #5a6370; --nic-edge: #6c7684; --nic-hole: #0b0d11; --nic-pin: #c49a42; --nic-lc: #2a303a; --nic-led-off: #3d444f; }
+}
+:root[data-theme="dark"] { --nic-shell: #4a525e; --nic-bezel: #5a6370; --nic-edge: #6c7684; --nic-hole: #0b0d11; --nic-pin: #c49a42; --nic-lc: #2a303a; --nic-led-off: #3d444f; }
+.zq-nic {
+  --c: var(--link-down);
+  position: relative; width: 100%; min-width: 0; padding: 12px 4px 9px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border: 1px solid var(--card-bd); border-radius: var(--r-md); background: var(--surface); color: var(--text-2); font-size: var(--fs-12);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s, border-color .18s;
+}
+.zq-nic.sp-100m { --c: var(--link-100m); }
+.zq-nic.sp-1g { --c: var(--link-1g); }
+.zq-nic.sp-2g5 { --c: var(--link-2g5); }
+.zq-nic.sp-10g { --c: var(--link-10g); }
+.zq-nic.sp-25g { --c: var(--link-25g); }
+/* 指示灯用比速率文字更饱和、更亮的“发光色”（需求《部分修改2》追加：原来的灯太暗看不清），深浅主题都一样亮 */
+:root { --led-100m: #ffab1a; --led-1g: #2ee86a; --led-2g5: #22d3ee; --led-10g: #a77bff; --led-25g: #8b7dff; --led-act: #ffb21a; }
+.zq-nic { --led: var(--nic-led-off); }
+.zq-nic.sp-100m { --led: var(--led-100m); }
+.zq-nic.sp-1g { --led: var(--led-1g); }
+.zq-nic.sp-2g5 { --led: var(--led-2g5); }
+.zq-nic.sp-10g { --led: var(--led-10g); }
+.zq-nic.sp-25g { --led: var(--led-25g); }
+.zq-nic-art { display: grid; place-items: center; transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.zq-nic-art .shell { fill: var(--nic-shell); }
+.zq-nic-art .bezel { fill: var(--nic-bezel); stroke: var(--nic-edge); }
+.zq-nic-art .tab { stroke: var(--nic-edge); }
+.zq-nic-art .hole { fill: var(--nic-hole); }
+.zq-nic-art .pin { fill: var(--nic-pin); }
+.zq-nic-art .lc { fill: var(--nic-lc); }
+.zq-nic-art .ferrule { fill: var(--nic-bezel); }
+.zq-nic-art .led { fill: var(--nic-led-off); transition: fill .2s; }
+/* 插上线：外壳边框用速率色；连接灯常亮（速率发光色 + 光晕）；有收发时活动灯（琥珀）在“满亮 + 光晕”和“暗 30%”之间闪，暗态不完全熄灭。
+   闪烁只改透明度（光晕跟着一起变），开销小；系统设置了“减少动态效果”时活动灯常亮不闪 */
+.zq-nic.up .zq-nic-art .bezel { stroke: var(--c); }
+.zq-nic.up .zq-nic-art .led-l { fill: var(--led); filter: drop-shadow(0 0 1.2px var(--led)) drop-shadow(0 0 2.5px color-mix(in srgb, var(--led) 70%, transparent)); }
+.zq-nic.up.act .zq-nic-art .led-a { fill: var(--led-act); filter: drop-shadow(0 0 1.2px var(--led-act)) drop-shadow(0 0 2.5px color-mix(in srgb, var(--led-act) 70%, transparent));
+  animation: zq-nic-blink .8s steps(1, end) infinite; }
+@keyframes zq-nic-blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .zq-nic.up.act .zq-nic-art .led-a { animation: none; } }
+.zq-nic-name { color: var(--text); font-size: var(--fs-13); }
+.zq-nic-role { max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-nic-sp { display: inline-flex; align-items: center; gap: 2px; color: var(--text-3); white-space: nowrap; }
+.zq-nic.up .zq-nic-sp { color: var(--c); font-weight: 600; }
+.zq-nic-fault { position: absolute; top: 4px; right: 4px; }
+/* 顶部角色色条（tone）：外网蓝、内网青、业务占用紫 */
+.zq-nic[class*="tone-"]::before { content: ""; position: absolute; left: 8px; right: 8px; top: 4px; height: 3px; border-radius: 2px; background: var(--tone); }
+.zq-nic.tone-wan { --tone: var(--role-wan); }
+.zq-nic.tone-lan { --tone: var(--role-lan); }
+.zq-nic.tone-biz { --tone: var(--role-biz); }
+/* 悬停 / 聚焦：浮起、边框主色、网口略放大、连接灯发光 */
+.zq-nic:hover, .zq-nic:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 6px 16px rgba(20, 28, 45, .12); }
+.zq-nic:hover .zq-nic-art, .zq-nic:focus-visible .zq-nic-art { transform: scale(1.06); }
+.zq-nic.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.zq-nic:active { transform: translateY(-1px); }
+/* 故障：红框浅红底 */
+.zq-nic.fault { border-color: var(--danger); background: var(--danger-soft); }
+@media (prefers-reduced-motion: reduce) { .zq-nic:hover, .zq-nic:focus-visible { transform: none; } }
+
+/* ---------- 网口横排（components/NicStrip.vue）：宽屏一行最多 6 个、左右箭头；手机一屏 3 个、滑动 + 圆点 ---------- */
+.zq-nics { position: relative; }
+.zq-nics-track {
+  display: grid; grid-auto-flow: column; gap: 10px; grid-auto-columns: calc((100% - (var(--per) - 1) * 10px) / var(--per));
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 4px 1px 6px; margin: -4px -1px -6px;
+}
+.zq-nics-track::-webkit-scrollbar { display: none; }
+.zq-nics-track > * { scroll-snap-align: start; min-width: 0; }
+.zq-nics-track > .zq-hover { display: block; }
+.zq-nics-arr {
+  position: absolute; top: 50%; z-index: 2; width: 28px; height: 28px; margin-top: -14px; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--card-bd); border-radius: 50%; background: var(--surface); color: var(--text-2); box-shadow: var(--shadow-pop);
+}
+.zq-nics-arr:hover { color: var(--accent); border-color: var(--accent); }
+.zq-nics-arr.l { left: -12px; }
+.zq-nics-arr.r { right: -12px; }
+.zq-nics-dots { display: none; justify-content: center; gap: 6px; margin-top: 10px; }
+.zq-nics-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--border-strong); transition: width .2s, background-color .2s; }
+.zq-nics-dots button.on { width: 16px; background: var(--accent); }
+@media (max-width: 760px) {
+  .zq-nics-track { grid-auto-columns: calc((100% - (var(--mper) - 1) * 10px) / var(--mper)); }
+  .zq-nics-arr { display: none !important; }
+  .zq-nics-dots { display: flex; }
+}
+
+/* ---------- 网络拓扑（components/NetTopo.vue） ---------- */
+.zq-topo-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+.zq-topo { position: relative; min-width: 720px; }
+.zq-topo-col { position: absolute; top: 0; height: 24px; font-size: var(--fs-12); color: var(--text-3); white-space: nowrap; }
+.zq-topo-svg { position: absolute; left: 0; overflow: visible; pointer-events: none; }
+.zq-topo-edge { fill: none; stroke: var(--s-down); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .75; animation: zq-topo-flow 1.2s linear infinite; }
+.zq-topo-edge.warn { stroke: var(--warn); }
+.zq-topo-edge.bad { stroke: var(--danger); animation: none; opacity: .6; }
+.zq-topo-edge.off { stroke: var(--border-strong); animation: none; }
+@keyframes zq-topo-flow { to { stroke-dashoffset: -14; } }
+.zq-topo-el { position: absolute; font-size: 11.5px; color: var(--text-3); white-space: nowrap; pointer-events: none; }
+.zq-topo-el.warn { color: var(--warn); }
+.zq-topo-el.bad { color: var(--danger); }
+.zq-topo-n {
+  position: absolute; display: flex; align-items: center; gap: 10px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--card-bd); border-radius: var(--r-lg); background: var(--surface); color: var(--text); text-decoration: none;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+a.zq-topo-n:hover { color: var(--text); border-color: var(--accent); box-shadow: 0 4px 14px rgba(20, 28, 45, .10); transform: translateY(-1px); }
+.zq-topo-n.k-big { align-items: flex-start; padding: 14px; border-color: var(--border-strong); }
+.zq-topo-n.k-pill { justify-content: center; gap: 8px; padding: 0 12px; border-radius: var(--r-pill); background: var(--surface-2); }
+.zq-topo-n.k-pill b { font: 600 var(--fs-16) var(--num); }
+.zq-topo-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--surface-3); color: var(--text-2); }
+.zq-topo-n.k-big .zq-topo-ic { width: 42px; height: 42px; background: var(--accent-soft); color: var(--accent); }
+.zq-topo-n.k-pill .zq-topo-ic { width: auto; height: auto; background: none; }
+.zq-topo-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.zq-topo-tx b { font-size: var(--fs-14); font-weight: 600; }
+.zq-topo-tx small { font-size: var(--fs-12); color: var(--text-3); }
+.zq-topo-n.k-big .zq-topo-x.gap { margin-top: 8px; }
+.zq-topo-st { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); box-shadow: 0 0 0 3px var(--surface-3); }
+.zq-topo-st.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.zq-topo-st.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.zq-topo-st.bad { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.zq-topo-n.bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--card-bd)); }
+
+/* ---------- 云平台绑定（components/CloudBind.vue）：二维码、绑定码、失效时间；弹层里竖排居中，授权管理页横排 ---------- */
+.zq-bind { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 12px 16px; text-align: center; }
+.zq-bind img { flex: none; width: 128px; height: 128px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; image-rendering: pixelated; }
+.zq-bind-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.zq-bind-tx > b { font-size: var(--fs-14); font-weight: 600; }
+.zq-bind-l1 { font-size: var(--fs-12); color: var(--text-2); white-space: nowrap; }
+.zq-bind-tx small { font-size: 11.5px; color: var(--text-3); }
+.zq-bind-tx small .mono { color: var(--text); font-weight: 600; letter-spacing: .06em; }
+.zq-bind-none { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: var(--fs-12); color: var(--text-2); }
+.zq-bind-none > .zq-icon { color: var(--text-3); }
+.zq-bind.page { flex-direction: row; align-items: center; gap: 18px; padding: 0; text-align: left; }
+.zq-bind.page .zq-bind-tx { gap: 5px; }
+.zq-bind.page .zq-bind-none { justify-content: flex-start; }
+@media (max-width: 760px) { .zq-bind.page { flex-direction: column; align-items: flex-start; } .zq-bind-l1 { white-space: normal; } }
+
+/* ---------- 两步验证（views/TwoFactorEnroll.vue、TwoFactor.vue、RecoveryCodes.vue）：步骤、二维码 + 密钥、恢复码 ---------- */
+.tfa-p { margin: 0; line-height: 1.6; color: var(--text-2); }
+.tfa-p.tfa-low { color: var(--warn); }
+.tfa-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.6; color: var(--text-2); }
+.tfa-qr { display: flex; align-items: center; gap: 18px; }
+.tfa-qr img { flex: none; width: 148px; height: 148px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; image-rendering: pixelated; }
+.zq-qr { flex: none; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; image-rendering: pixelated; }
+.tfa-key { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tfa-key-l { font-size: var(--fs-12); color: var(--text-3); overflow-wrap: anywhere; }
+.tfa-key-v { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.tfa-key-v .mono { font-size: var(--fs-13); font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; color: var(--text); }
+.tfa-code-inp { max-width: 180px; font-size: 18px; letter-spacing: .3em; }
+.tfa-act { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.tfa-act.start { justify-content: flex-start; }
+.tfa-state { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.tfa-sep { height: 1px; background: var(--line); }
+.tfa-act-h { font-size: var(--fs-14); font-weight: 600; }
+.tfa-codes-wrap { display: flex; flex-direction: column; gap: 10px; }
+.tfa-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 0; padding: 12px 16px 12px 36px; border: 1px dashed var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.tfa-codes li { font-size: var(--fs-14); letter-spacing: .06em; color: var(--text); }
+.tfa-codes li::marker { color: var(--text-3); font-size: var(--fs-12); }
+.tfa-codes-act { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 账号菜单里“两步验证”右侧的状态 */
+.zq-tfa-st { font-size: var(--fs-11); color: var(--text-3); }
+.zq-tfa-st.on { color: var(--ok); }
+@media (max-width: 520px) {
+  .tfa-qr { flex-direction: column; align-items: flex-start; }
+  .tfa-codes { grid-template-columns: minmax(0, 1fr); }
+}

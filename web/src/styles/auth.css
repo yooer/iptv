@@ -1,0 +1,83 @@
+/* 登录、首次创建管理员（views/AuthShell.vue）：深浅主题下都用同一套深色背景 */
+.auth {
+  --au-tx: #eef2f8; --au-sub: #97a3b6; --au-line: rgba(226, 233, 245, .22); --au-line-h: rgba(226, 233, 245, .38);
+  --au-acc: #2f6be4; --au-acc-h: #3f7af0; --au-err: #ff8f86;
+  position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden;
+  padding: 48px 0 72px; background: linear-gradient(180deg, #13284d 0%, #0b1630 42%, #05070b 100%);
+  color: var(--au-tx); color-scheme: dark; font-size: var(--fs-13);
+}
+/* 登录页不留滚动条位置（全局 html 有 scrollbar-gutter: stable，深色背景右侧会多一条白边） */
+html:has(.auth) { scrollbar-gutter: auto; }
+.au-col { width: 100%; max-width: 388px; margin: auto 0; padding: 0 24px; }
+.au-brand { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--au-tx); }
+.au-word { font-size: 28px; font-weight: 600; letter-spacing: 6px; margin-right: -6px; line-height: 1; }
+.au-name { margin: 10px 0 30px; text-align: center; color: var(--au-sub); font-size: var(--fs-11); letter-spacing: .3px; }
+.au-h { display: flex; flex-direction: column; gap: 4px; margin: -8px 0 18px; text-align: center; }
+.au-h b { font-size: 15px; font-weight: 600; }
+.au-h span { color: var(--au-sub); font-size: var(--fs-12); }
+.au-form { display: flex; flex-direction: column; }
+.au-l { display: block; margin: 0 0 6px; font-size: var(--fs-12); color: var(--au-sub); }
+.au-l.req::after { color: var(--au-err); }
+.au-fld { margin-bottom: 16px; }
+.au-fld .hint { margin-top: 6px; font-size: var(--fs-11); color: var(--au-sub); }
+/* 输入框、下拉 */
+.auth .inp {
+  width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--au-line); border-radius: var(--r-sm);
+  background: transparent; color: var(--au-tx); font-size: var(--fs-14);
+}
+.auth .inp::placeholder { color: rgba(151, 163, 182, .7); }
+.auth .inp:hover { border-color: var(--au-line-h); }
+.auth .inp:focus { border-color: var(--au-acc); box-shadow: 0 0 0 1px var(--au-acc); }
+.auth .inp.err, .auth .inp.err:focus { border-color: var(--au-err); box-shadow: 0 0 0 1px var(--au-err); }
+/* 记住我 */
+.au-remember { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin: 2px 0 6px; font-size: var(--fs-13); color: var(--au-tx); cursor: pointer; }
+.au-remember .chk { margin: 0; background: transparent; border-color: var(--au-line-h); }
+.au-remember .chk:checked { background: var(--au-acc); border-color: var(--au-acc); }
+.au-note .au-link { color: var(--au-sub); }
+.au-note .au-link:hover { color: var(--au-tx); }
+/* 忘记密码说明页（views/ResetHelp.vue） */
+.au-steps { margin: 0 0 18px; padding-left: 20px; color: var(--au-tx); line-height: 1.7; font-size: var(--fs-13); }
+.au-steps li + li { margin-top: 8px; }
+.au-steps small { display: block; color: var(--au-sub); font-size: var(--fs-12); }
+.auth a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.auth .inp:-webkit-autofill { -webkit-text-fill-color: var(--au-tx); -webkit-box-shadow: 0 0 0 40px #0e1d3a inset; caret-color: var(--au-tx); }
+.auth select.inp { background-color: transparent; }
+.auth select.inp option { background: #0e1a33; color: var(--au-tx); }
+.auth .pw-eye { color: var(--au-sub); }
+.auth .pw-eye:hover { color: var(--au-tx); background: none; }
+/* 密码规则 */
+.auth .pw-rules { color: var(--au-sub); }
+.auth .pw-rules .ok { color: #3ccf8e; }
+/* 错误、按钮、说明 */
+.au-err { min-height: 18px; margin: 4px 0 8px; font-size: var(--fs-12); line-height: 18px; color: var(--au-err); }
+.auth .btn.pri { height: 36px; border: 0; background: var(--au-acc); font-size: var(--fs-14); font-weight: 500; }
+.auth .btn.pri:hover { background: var(--au-acc-h); }
+.auth .btn.pri:disabled { opacity: 1; background: #2a4f9c; color: rgba(255, 255, 255, .7); }
+.au-note { margin: 18px 0 0; text-align: center; font-size: var(--fs-12); line-height: 1.6; color: var(--au-sub); }
+.au-note.au-note-l { margin: 0 0 18px; text-align: left; }
+.au-warn { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid rgba(233, 165, 61, .4); border-radius: var(--r-sm); color: #f2c27a; line-height: 1.6; }
+.au-foot { position: absolute; left: 0; right: 0; bottom: 18px; padding: 0 24px; text-align: center; font-size: var(--fs-11); color: rgba(151, 163, 182, .75); pointer-events: none; }
+
+/* 密码输入框（登录页和账号页面共用 views/PasswordInput.vue）：右侧显示 / 隐藏按钮 */
+.pw-inp { position: relative; }
+.pw-inp .inp { width: 100%; padding-right: 40px; }
+.pw-eye { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--text-3); }
+.pw-eye:hover { color: var(--text); }
+.pw-rules { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: var(--fs-12); color: var(--text-3); }
+.pw-rules span { display: inline-flex; align-items: center; gap: 4px; }
+.pw-rules .ok { color: var(--ok); }
+
+/* 登录第二步（动态码 / 恢复码）和“请先开启两步验证”设置页（views/Login.vue、Enroll2FA.vue） */
+.au-otp { font-size: 18px; letter-spacing: .25em; text-align: center; }
+.au-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.au-link { padding: 0; border: 0; background: none; color: #8fb3ff; font-size: var(--fs-12); cursor: pointer; }
+.au-link:hover { color: #b9d0ff; text-decoration: underline; }
+.auth .tfa-enroll .fld > label, .auth .tfa-p, .auth .tfa-steps, .auth .tfa-key-l { color: var(--au-sub); }
+.auth .tfa-key-v .mono, .auth .tfa-codes li { color: var(--au-tx); }
+.auth .tfa-qr img { border-color: transparent; }
+.auth .tfa-codes { border-color: var(--au-line); background: rgba(255, 255, 255, .04); }
+.auth .tfa-enroll .check-row { color: var(--au-tx); }
+.auth .btn.ghost { color: var(--au-sub); }
+.auth .btn.ghost:hover { background: rgba(255, 255, 255, .06); color: var(--au-tx); }
+.auth .btn:not(.pri):not(.ghost) { border-color: var(--au-line); background: transparent; color: var(--au-tx); }
+.auth .zq-copy { color: var(--au-sub); }

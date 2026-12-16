@@ -1,0 +1,15 @@
+# Build artifacts
+/dist/
+*.exe
+*.test
+
+# Node dependencies
+/web/node_modules/
+
+# Runtime data & SQLite
+*.db
+*.db-wal
+*.db-shm
+/data/
+/cache/
+/ffmpeg/

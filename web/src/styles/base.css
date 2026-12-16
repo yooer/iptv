@@ -1,0 +1,54 @@
+/* 基础：盒模型、页面底色与文字、链接、焦点环、滚动条、通用小工具类 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 400 var(--fs-14)/1.55 var(--font);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 600; color: var(--head); line-height: 1.35; }
+p { margin: 0 0 var(--sp-2); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+img, svg { vertical-align: middle; }
+hr { border: 0; border-top: 1px solid var(--line); margin: var(--sp-4) 0; }
+code, kbd, pre { font-family: var(--mono); font-size: .95em; }
+::selection { background: var(--accent-soft); }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 滚动条：细、跟随主题 */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 图标（components/Icon.vue）：svg 文件里用 currentColor，跟随文字颜色 */
+.zq-icon { display: inline-flex; vertical-align: middle; flex-shrink: 0; line-height: 0; }
+.zq-icon svg { width: 100%; height: 100%; }
+
+/* 数字、等宽、弱化文字 */
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: var(--fs-12); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.ok-t { color: var(--ok); }
+.warn-t { color: var(--warn); }
+.danger-t { color: var(--danger); }
+.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 转圈（加载中的按钮、刷新图标） */
+.zq-spin { animation: zq-spin .8s linear infinite; }
+@keyframes zq-spin { to { transform: rotate(360deg); } }
+@keyframes zq-pop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes zq-fade { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
