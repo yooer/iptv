@@ -409,17 +409,23 @@ func (s *Service) AllowIP(ip net.IP) bool {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.Server() { // IPTV 服务器模式：允许访问的网段，以及已绑定输出口所在的网段
-		for _, n := range s.httpNetsLocked() {
-			if len(s.cfg.Settings.HTTPIfaces) > 0 && n.Contains(ip) {
-				return true
+	if s.Server() { // IPTV 服务器模式：绑定了输出口则放行输出口网段；未配置允许网段时放行全部私网地址
+		if len(s.cfg.Settings.HTTPIfaces) > 0 {
+			for _, n := range s.httpNetsLocked() {
+				if n.Contains(ip) {
+					return true
+				}
 			}
+		}
+		prefixes := s.cfg.Settings.AllowPrefixes()
+		if len(prefixes) == 0 && len(s.cfg.Settings.HTTPIfaces) == 0 {
+			return ip.IsPrivate()
 		}
 		a, ok := netip.AddrFromSlice(ip.To4())
 		if !ok {
 			return false
 		}
-		for _, p := range s.cfg.Settings.AllowPrefixes() {
+		for _, p := range prefixes {
 			if p.Contains(a) {
 				return true
 			}
