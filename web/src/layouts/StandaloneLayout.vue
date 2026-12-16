@@ -2,7 +2,7 @@
   <div class="zq-shell">
     <!-- 左侧窄图标栏：UniFi / 桌趣风格，左上角使用桌趣品牌 LOGO -->
     <aside class="zq-rail" aria-label="主导航">
-      <router-link to="/status" class="zq-brand" aria-label="桌趣网络">
+      <router-link to="/status" class="zq-brand" aria-label="桌趣网络 IPTV">
         <Icon name="brand-rail" :size="28" />
       </router-link>
       <nav class="zq-rail-nav">
@@ -45,7 +45,7 @@
       <h1 class="zq-title">
         <span class="grp">桌趣网络</span><span class="sl">/</span>{{ currentLabel }}
       </h1>
-      <span class="zq-tagline">IPTV 调度中心</span>
+      <span class="zq-tagline">IPTV</span>
       <div class="grow" />
       <div class="zq-tb">
         <button type="button" class="icon-btn zq-theme-btn" :title="dark ? '切换到浅色' : '切换到深色'" @click="toggleTheme">
@@ -94,7 +94,7 @@
     <div v-if="sheetOpen" class="zq-sheet-bg" @click.self="sheetOpen = false">
       <div class="zq-sheet">
         <div class="zq-sheet-h">
-          <b>IPTV 调度中心</b>
+          <b>桌趣网络 · IPTV</b>
           <button type="button" class="icon-btn" @click="sheetOpen = false"><Icon name="x" /></button>
         </div>
         <div class="zq-sheet-list">
