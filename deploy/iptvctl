@@ -45,8 +45,11 @@ do_upgrade() {
   trap 'rm -f "$tmp_bin"' RETURN
 
   echo "==> 检查预编译版本..."
-  if curl -fsSL --connect-timeout 8 "$RELEASE_URL" -o "$tmp_bin" 2>/dev/null || \
-     curl -fsSL --connect-timeout 8 "$RELEASE_MIRROR" -o "$tmp_bin" 2>/dev/null; then
+  echo "    -> 请求: $RELEASE_MIRROR"
+  if curl -fL --progress-bar --connect-timeout 4 --speed-limit 51200 --speed-time 5 "$RELEASE_MIRROR" -o "$tmp_bin" 2>/dev/null || {
+     echo "    -> 请求: $RELEASE_URL"
+     curl -fL --progress-bar --connect-timeout 4 --speed-limit 51200 --speed-time 5 "$RELEASE_URL" -o "$tmp_bin" 2>/dev/null
+  }; then
     chmod +x "$tmp_bin"
   else
     echo "==> 未找到预编译包，从源码编译最新版本..."

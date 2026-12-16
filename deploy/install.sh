@@ -27,17 +27,25 @@ esac
 RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 
+download_fast() {
+  local dst="$1"
+  shift
+  for url in "$@"; do
+    echo "    -> 请求: $url"
+    if curl -fL --progress-bar --connect-timeout 4 --speed-limit 51200 --speed-time 5 "$url" -o "$dst"; then
+      return 0
+    fi
+    echo "    -> 下载失败或过慢，切换备用地址..."
+    rm -f "$dst"
+  done
+  return 1
+}
+
 echo "==> 安装基础依赖 (ffmpeg, curl, git, ca-certificates)..."
 apt-get update -qq
 apt-get install -y -qq ffmpeg curl git ca-certificates tar
 
 mkdir -p "$INSTALL_DIR/data" "$INSTALL_DIR/cache" "$INSTALL_DIR/ffmpeg"
-
-fetch_file() {
-  local name="$1" dst="$2"
-  curl -fsSL --connect-timeout 10 "$RAW_BASE/$name" -o "$dst" 2>/dev/null || \
-    curl -fsSL --connect-timeout 10 "$RAW_MIRROR/$name" -o "$dst"
-}
 
 ensure_go() {
   if command -v go >/dev/null 2>&1; then
@@ -49,8 +57,9 @@ ensure_go() {
   fi
   echo "==> 安装 Go ${GO_VER} (${GOARCH})..."
   local tgz="/tmp/go${GO_VER}.linux-${GOARCH}.tar.gz"
-  curl -fsSL "https://go.dev/dl/go${GO_VER}.linux-${GOARCH}.tar.gz" -o "$tgz" 2>/dev/null || \
-    curl -fsSL "https://golang.google.cn/dl/go${GO_VER}.linux-${GOARCH}.tar.gz" -o "$tgz"
+  download_fast "$tgz" \
+    "https://golang.google.cn/dl/go${GO_VER}.linux-${GOARCH}.tar.gz" \
+    "https://go.dev/dl/go${GO_VER}.linux-${GOARCH}.tar.gz"
   rm -rf /usr/local/go
   tar -C /usr/local -xzf "$tgz"
   rm -f "$tgz"
@@ -61,14 +70,15 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 echo "==> 下载预编译二进制 (${GOARCH})..."
-if curl -fsSL --connect-timeout 15 "$RELEASE_URL" -o "$TMP_DIR/server" 2>/dev/null || \
-   curl -fsSL --connect-timeout 15 "$RELEASE_MIRROR" -o "$TMP_DIR/server" 2>/dev/null; then
+if download_fast "$TMP_DIR/server" "$RELEASE_MIRROR" "$RELEASE_URL"; then
   echo "    已下载预编译版本"
 else
-  echo "==> 从 GitHub 拉取源码并编译..."
+  echo "==> 预编译版本不可用，从 GitHub 镜像拉取源码并编译..."
   ensure_go
-  if ! git clone --depth 1 "$REPO_URL" "$TMP_DIR/src" 2>/dev/null; then
-    git clone --depth 1 "$REPO_MIRROR" "$TMP_DIR/src"
+  echo "    -> 克隆: $REPO_MIRROR"
+  if ! git clone --depth 1 "$REPO_MIRROR" "$TMP_DIR/src" 2>/dev/null; then
+    echo "    -> 克隆: $REPO_URL"
+    git clone --depth 1 "$REPO_URL" "$TMP_DIR/src"
   fi
   (cd "$TMP_DIR/src" && CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" go build -trimpath -ldflags="-s -w" -o "$TMP_DIR/server" ./cmd/iptv-server)
 fi
@@ -80,9 +90,9 @@ if [[ -f "$TMP_DIR/src/deploy/iptvctl" ]]; then
   install -m 0755 "$TMP_DIR/src/deploy/iptvctl" /usr/local/bin/iptvctl
   cp "$TMP_DIR/src/deploy/iptv-server.service" "/etc/systemd/system/${SERVICE}.service"
 else
-  fetch_file "iptvctl" /usr/local/bin/iptvctl
+  download_fast /usr/local/bin/iptvctl "$RAW_MIRROR/iptvctl" "$RAW_BASE/iptvctl"
   chmod +x /usr/local/bin/iptvctl
-  fetch_file "iptv-server.service" "/etc/systemd/system/${SERVICE}.service"
+  download_fast "/etc/systemd/system/${SERVICE}.service" "$RAW_MIRROR/iptv-server.service" "$RAW_BASE/iptv-server.service"
 fi
 
 systemctl daemon-reload
