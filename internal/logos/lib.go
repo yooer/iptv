@@ -536,6 +536,7 @@ type Preset struct {
 
 // Presets 是可选列表。台标是各电视台的商标；这些站点可能在境外，访问不稳定时可换自定义地址或台标包。
 var Presets = []Preset{
+	{Name: "fanmingming/live（gh.tool.do 镜像）", Template: "https://raw.gh.tool.do/fanmingming/live/main/tv/{name}.png"},
 	{Name: "fanmingming/live（GitHub Pages）", Template: "https://live.fanmingming.com/tv/{name}.png"},
 	{Name: "fanmingming/live（GitHub 原始文件）", Template: "https://raw.githubusercontent.com/fanmingming/live/main/tv/{name}.png"},
 }

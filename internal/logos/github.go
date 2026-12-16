@@ -6,7 +6,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"path"
 	"strings"
@@ -53,12 +55,13 @@ func (l *Library) InstallGitHub(ctx context.Context, c *http.Client, repo, branc
 	var data []byte
 	var lastErr error
 	for _, u := range GitHubArchiveURLs(repo, branch) {
-		b, err := get(ctx, c, u, MaxPack)
+		b, err := getArchive(ctx, c, u, MaxPack)
 		if err == nil {
 			data = b
 			lastErr = nil
 			break
 		}
+		slog.Warn("在线台标包下载失败", "url", u, "err", err)
 		lastErr = err
 	}
 	if lastErr != nil {
@@ -77,6 +80,32 @@ func (l *Library) InstallGitHub(ctx context.Context, c *http.Client, repo, branc
 	}
 	version := l.Now().Format("20060102.1504")
 	return l.installCloudFiles(version, sumHex, files)
+}
+
+func getArchive(ctx context.Context, c *http.Client, u string, limit int64) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "iptv-server")
+	resp, err := c.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(b)) > limit {
+		return nil, fmt.Errorf("archive exceeds %d bytes", limit)
+	}
+	return b, nil
 }
 
 func readGitHubZip(data []byte, dir string) (map[string][]byte, error) {
