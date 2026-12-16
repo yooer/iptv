@@ -1,6 +1,6 @@
-# IPTV 独立服务（Ubuntu Server 版）
+# IPTV 独立调度服务（Ubuntu Server 版）
 
-从 [zhuoqu](https://github.com/yooer/zhuoqu) 提取的独立 IPTV 服务，去除网关底座（`hotelos-core` / `core.sock` / OpenWrt）与云平台验证依赖，内嵌 Vue 3 管理界面，所有配置持久化到 SQLite，编译为单一静态 Go 二进制文件直接部署到 Ubuntu 服务器。
+面向 Ubuntu / Linux 服务器独立部署的 IPTV 流媒体调度与分发服务，内嵌 Vue 3 管理界面，所有配置持久化到 SQLite，编译为单一静态 Go 二进制文件即可运行。
 
 ## 功能概览
 
