@@ -30,9 +30,13 @@ RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-li
 download_fast() {
   local dst="$1"
   shift
+  local -a resolve_args=()
+  if [[ -n "${CF_IP:-}" ]]; then
+    resolve_args=(--resolve "gh.tool.do:443:${CF_IP}" --resolve "raw.gh.tool.do:443:${CF_IP}")
+  fi
   for url in "$@"; do
     echo "    -> 请求: $url"
-    if curl -fL --progress-bar --connect-timeout 4 --speed-limit 51200 --speed-time 5 "$url" -o "$dst"; then
+    if curl -fL --progress-bar --connect-timeout 4 --speed-limit 51200 --speed-time 5 "${resolve_args[@]}" "$url" -o "$dst"; then
       return 0
     fi
     echo "    -> 下载失败或过慢，切换备用地址..."
