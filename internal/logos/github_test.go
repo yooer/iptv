@@ -14,11 +14,11 @@ func TestGitHubArchiveURLs(t *testing.T) {
 	if len(urls) != 2 {
 		t.Fatalf("expected 2 urls, got %d", len(urls))
 	}
-	if urls[0] != "https://github.com/fanmingming/live/archive/refs/heads/main.zip" {
+	if urls[0] != "https://gh.tool.do/fanmingming/live/archive/refs/heads/main.zip" {
 		t.Fatalf("unexpected primary url: %s", urls[0])
 	}
-	if urls[1] != "https://gh.tool.do/fanmingming/live/archive/refs/heads/main.zip" {
-		t.Fatalf("unexpected mirror url: %s", urls[1])
+	if urls[1] != "https://github.com/fanmingming/live/archive/refs/heads/main.zip" {
+		t.Fatalf("unexpected fallback url: %s", urls[1])
 	}
 }
 

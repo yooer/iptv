@@ -1093,17 +1093,17 @@
     "refreshing": "Matching again",
     "turned_off": "Logo library turned off",
     "legal": "TV logos are trademarks of their broadcasters. You choose the source; the product ships no third-party logos. Listed sources are public projects (e.g. fanmingming/live) that may be overseas or unstable — use a custom URL or pack if needed. All logos become 320×160 transparent PNGs",
-    "cloud": "Cloud logo pack",
-    "cloud_hint": "Downloaded from the ZhuoQu cloud and updated daily (source: fanmingming/live, GPL-3.0).",
+    "cloud": "Online logo pack",
+    "cloud_hint": "Downloaded from GitHub (via gh.tool.do mirror) and updated daily (source: fanmingming/live, GPL-3.0).",
     "cloud_state": "Version {v}, {n} logos ({size})",
     "cloud_wait": "Downloading",
     "cloud_err": "Last check failed: {e}",
     "cloud_checked": "Last checked {t}",
     "cloud_refresh": "Update now",
-    "cloud_checking": "Checking the cloud logo pack",
-    "cloud_on": "Cloud logo pack on, downloading",
-    "cloud_off": "Cloud logo pack off",
-    "cloud_off_confirm": "Turn off the cloud logo pack? Downloaded logos will be deleted and channels using them will have no logo (uploaded and template logos are not affected)."
+    "cloud_checking": "Checking the online logo pack",
+    "cloud_on": "Online logo pack on, downloading",
+    "cloud_off": "Online logo pack off",
+    "cloud_off_confirm": "Turn off the online logo pack? Downloaded logos will be deleted and channels using them will have no logo (uploaded and template logos are not affected)."
   },
   "vip": {
     "title": "Auto discovery",

@@ -14,15 +14,15 @@ import (
 	"iptv/pkg/apierr"
 )
 
-// GitHubArchiveURLs 返回台标仓库的归档下载列表（优先直连 GitHub，备用 gh.tool.do 镜像）。
+// GitHubArchiveURLs 返回台标仓库的归档下载列表（优先 gh.tool.do 镜像，备用直连 GitHub）。
 func GitHubArchiveURLs(repo, branch string) []string {
 	repo = strings.Trim(repo, "/")
 	if branch == "" {
 		branch = "main"
 	}
 	return []string{
-		"https://github.com/" + repo + "/archive/refs/heads/" + branch + ".zip",
 		"https://gh.tool.do/" + repo + "/archive/refs/heads/" + branch + ".zip",
+		"https://github.com/" + repo + "/archive/refs/heads/" + branch + ".zip",
 	}
 }
 
