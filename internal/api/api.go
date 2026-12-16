@@ -75,6 +75,7 @@ func (h *handler) routes() []route {
 		{"POST /logos/refresh", staff, h.refreshLogos},
 		{"PUT /logos/cloud", staff, h.setLogoCloud},
 		{"POST /logos/cloud/refresh", staff, h.refreshLogoCloud},
+		{"POST /logos/cf/refresh", staff, h.refreshCF},
 		{"GET /logos/search", staff, h.searchLogos},
 		{"GET /logos/image", staff, h.logoLibImage},
 		{"GET /channels/{id}/thumb", anyRole, h.thumb},
@@ -968,6 +969,11 @@ func (h *handler) refreshLogoCloud(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	modkit.OK(w)
+}
+
+func (h *handler) refreshCF(w http.ResponseWriter, r *http.Request) {
+	logos.RefreshCFIP(r.Context(), "gh.tool.do")
+	modkit.JSON(w, http.StatusOK, logos.GetCFStatus())
 }
 
 func (h *handler) refreshLogos(w http.ResponseWriter, r *http.Request) {

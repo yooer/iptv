@@ -104,14 +104,15 @@ type Info struct {
 	Count    int       `json:"count"` // 用户来源（台标包或模板取到的）的台标数
 	Size     int64     `json:"size"`
 	Limit    int64     `json:"limit"`
-	Cloud    CloudInfo `json:"cloud"` // 云平台台标包
+	Cloud    CloudInfo `json:"cloud"` // 在线台标包
+	CF       CFStatus  `json:"cf"`    // Cloudflare 优选节点
 }
 
 // Info 返回状态。
 func (l *Library) Info() Info {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	in := Info{Mode: l.idx.Mode, Template: l.idx.Template, Source: l.idx.Source, Count: len(l.idx.Entries), Limit: l.Limit, Cloud: l.cloudInfoLocked()}
+	in := Info{Mode: l.idx.Mode, Template: l.idx.Template, Source: l.idx.Source, Count: len(l.idx.Entries), Limit: l.Limit, Cloud: l.cloudInfoLocked(), CF: GetCFStatus()}
 	for _, e := range l.idx.Entries {
 		in.Size += e.Size
 	}

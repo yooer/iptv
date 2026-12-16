@@ -1103,7 +1103,14 @@
     "cloud_checking": "正在检查在线台标包",
     "cloud_on": "已打开在线台标包，正在下载",
     "cloud_off": "已关闭在线台标包",
-    "cloud_off_confirm": "关闭在线台标包？已下载的台标会删掉，用它们的频道没有台标了（自己上传的和按模板取到的不受影响）。"
+    "cloud_off_confirm": "关闭在线台标包？已下载的台标会删掉，用它们的频道没有台标了（自己上传的和按模板取到的不受影响）。",
+    "cf": "CF 优选节点",
+    "cf_hint": "每 30 分钟自动并发测速，为 gh.tool.do 镜像选定延迟最低的 Cloudflare 节点。",
+    "cf_rtt": "延迟 {ms} ms",
+    "cf_none": "未检测到可用 CF 节点（使用默认 DNS）",
+    "cf_at": "更新于 {t}",
+    "cf_refresh": "立即优选",
+    "cf_done": "CF 优选完成"
   },
   "vip": {
     "title": "自动发现",

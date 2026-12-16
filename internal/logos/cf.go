@@ -21,10 +21,32 @@ var cfPrefixes = []string{
 	"141.101.90.", "108.162.198.",
 }
 
+// CFStatus 表示当前 Cloudflare 优选节点状态。
+type CFStatus struct {
+	Host      string `json:"host"`
+	IP        string `json:"ip,omitempty"`
+	RTT       int64  `json:"rtt_ms,omitempty"`
+	UpdatedAt int64  `json:"updated_at,omitempty"`
+}
+
 var cfCache struct {
-	mu   sync.Mutex
-	ip   string
-	exp  time.Time
+	mu        sync.Mutex
+	ip        string
+	rtt       int64
+	updatedAt int64
+	exp       time.Time
+}
+
+// GetCFStatus 返回当前缓存的 Cloudflare 优选 IP 状态。
+func GetCFStatus() CFStatus {
+	cfCache.mu.Lock()
+	defer cfCache.mu.Unlock()
+	return CFStatus{
+		Host:      "gh.tool.do",
+		IP:        cfCache.ip,
+		RTT:       cfCache.rtt,
+		UpdatedAt: cfCache.updatedAt,
+	}
 }
 
 // PickCFIP 并发探测 Cloudflare 常用 IP 段，返回访问目标域名延迟最低的可用 IP。
@@ -115,9 +137,12 @@ func pickCFIP(ctx context.Context, host string, force bool) string {
 		}
 	}
 	if best.ip != "" {
-		slog.Info("台标下载已选定最优 CF IP", "host", host, "ip", best.ip, "rtt", best.dur.Round(time.Millisecond))
+		rtt := best.dur.Milliseconds()
+		slog.Info("台标下载已选定最优 CF IP", "host", host, "ip", best.ip, "rtt_ms", rtt)
 		cfCache.mu.Lock()
 		cfCache.ip = best.ip
+		cfCache.rtt = rtt
+		cfCache.updatedAt = time.Now().Unix()
 		cfCache.exp = time.Now().Add(30 * time.Minute)
 		cfCache.mu.Unlock()
 	}

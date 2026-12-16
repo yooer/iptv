@@ -1103,7 +1103,14 @@
     "cloud_checking": "Checking the online logo pack",
     "cloud_on": "Online logo pack on, downloading",
     "cloud_off": "Online logo pack off",
-    "cloud_off_confirm": "Turn off the online logo pack? Downloaded logos will be deleted and channels using them will have no logo (uploaded and template logos are not affected)."
+    "cloud_off_confirm": "Turn off the online logo pack? Downloaded logos will be deleted and channels using them will have no logo (uploaded and template logos are not affected).",
+    "cf": "CF Preferred Node",
+    "cf_hint": "Automatically probes every 30 minutes to select the lowest-latency Cloudflare IP for gh.tool.do.",
+    "cf_rtt": "{ms} ms",
+    "cf_none": "No CF node selected (using default DNS)",
+    "cf_at": "Updated {t}",
+    "cf_refresh": "Optimize now",
+    "cf_done": "CF optimization finished"
   },
   "vip": {
     "title": "Auto discovery",

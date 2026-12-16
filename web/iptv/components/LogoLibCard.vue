@@ -41,6 +41,22 @@
         </div>
       </div>
 
+      <!-- Cloudflare 优选节点 -->
+      <div class="srow">
+        <div class="sl">
+          <b>{{ mt('ll.cf') }}</b>
+          <div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('ll.cf_hint') }}</span></div>
+          <div class="help">
+            <StatusDot v-if="d.cf && d.cf.ip" level="ok"><span class="mono">{{ d.cf.ip }}</span>（{{ mt('ll.cf_rtt', { ms: d.cf.rtt_ms }) }}）</StatusDot>
+            <StatusDot v-else level="off">{{ mt('ll.cf_none') }}</StatusDot>
+            <span v-if="d.cf && d.cf.updated_at" class="faint">{{ mt('ll.cf_at', { t: datetime(d.cf.updated_at) }) }}</span>
+          </div>
+        </div>
+        <div class="ctl">
+          <button type="button" class="btn sm" :disabled="busy" @click="cfRefresh">{{ mt('ll.cf_refresh') }}</button>
+        </div>
+      </div>
+
       <!-- 方式一：台标地址模板 -->
       <div class="srow top">
         <div class="sl">
@@ -143,6 +159,7 @@ async function setCloud(on) {
   } catch (e) { error.value = errText(e); throw e } finally { load() }
 }
 const cloudRefresh = () => run(() => api.post('/logos/cloud/refresh'), mt('ll.cloud_checking'))
+const cfRefresh = () => run(() => api.post('/logos/cf/refresh'), mt('ll.cf_done'))
 const downloadPack = () => run(() => api.post('/logos/pack', { url: packUrl.value }))
 async function upload(e) {
   const file = e.target.files[0]
