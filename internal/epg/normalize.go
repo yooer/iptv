@@ -96,7 +96,7 @@ var cctvRe = regexp.MustCompile(`^(?:CCTV|中央|央视)([0-9]{1,2}|[一二三�
 
 // cctvNames 是央视各频道的名称（出现在编号后面时去掉，如 CCTV1综合）。
 var cctvNames = []string{"综合", "财经", "综艺", "中文国际", "中文国际亚洲", "中文国际欧洲", "中文国际美洲", "体育赛事", "体育", "电影",
-	"国防军事", "军事", "电视剧", "纪录", "记录", "科教", "戏曲", "社会与法", "新闻", "少儿", "音乐", "农业农村", "奥林匹克", "军农"}
+	"国防军事", "军事", "电视剧", "纪录", "记录", "科教", "戏曲", "社会与法", "新闻", "少儿", "音乐", "农业农村", "农村农业", "奥林匹克", "军农"}
 
 var cnNum = map[rune]int{'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
 
@@ -161,18 +161,19 @@ func Canonical(name string) string {
 		}
 		plus := m[2] != "" || m[3] != "" // “CCTV5+”“中央五台+”
 		rest := m[4]
+		restBase, restTag := splitTag(rest)
 		for _, cn := range cctvNames {
-			rest = strings.TrimPrefix(rest, cn)
+			restBase = strings.TrimPrefix(restBase, cn)
 		}
-		if n >= 1 && n <= 17 && rest == "" {
+		if n >= 1 && n <= 17 && restBase == "" {
 			key := "CCTV" + itoa(n)
 			if plus {
 				key += "+"
 			}
 			if std, ok := aliases[key]; ok {
-				return std
+				return std + restTag
 			}
-			return key
+			return key + restTag
 		}
 	}
 	if std, ok := aliases[s]; ok {

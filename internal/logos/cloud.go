@@ -51,8 +51,8 @@ type cloudIndex struct {
 	Keys    int               `json:"keys"`    // 标准名的规则版本（cloudKeys）；旧版整理的包升级后重新下载整理一次
 }
 
-// cloudKeys 是标准名的规则版本：2 起 4K、8K 频道单独算（以前“北京卫视4K.png”并进“北京卫视”没留下来）。
-const cloudKeys = 2
+// cloudKeys 是标准名的规则版本：3 起修复从 GitHub 归档提取文件名时去掉扩展名。
+const cloudKeys = 3
 
 func (l *Library) cloudDir() string { return filepath.Join(l.Dir, "cloud") }
 
@@ -172,7 +172,8 @@ func (l *Library) installCloudFiles(version, sumHex string, files map[string][]b
 	idx := cloudIndex{Version: version, SHA256: sumHex, At: l.Now().Unix(), Entries: map[string]*entry{}, Keys: cloudKeys}
 	pick := map[string]string{} // 标准名 → 用哪个文件（几个文件对应同一个频道时见 preferName）
 	for name := range files {
-		key := Key(name)
+		base := strings.TrimSuffix(name, path.Ext(name))
+		key := Key(base)
 		if old, ok := pick[key]; key != "" && (!ok || preferName(key, name, old)) {
 			pick[key] = name
 		}

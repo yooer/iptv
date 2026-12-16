@@ -144,7 +144,8 @@ func readGitHubZip(data []byte, dir string) (map[string][]byte, error) {
 		b, err := io.ReadAll(io.LimitReader(rc, 8<<20))
 		rc.Close()
 		if err == nil && len(b) > 0 {
-			files[rel] = b
+			base := strings.TrimSuffix(rel, path.Ext(rel))
+			files[base] = b
 		}
 	}
 	if len(files) == 0 {

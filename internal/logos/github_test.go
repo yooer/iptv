@@ -54,7 +54,7 @@ func TestReadGitHubZip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 1 || len(files["CCTV1.png"]) == 0 {
+	if len(files) != 1 || len(files["CCTV1"]) == 0 {
 		t.Fatalf("unexpected extracted files: %v", files)
 	}
 }

@@ -3,7 +3,7 @@
 CCTV5+=CCTV5PLUS,体育赛事,CCTV5+体育赛事,央视体育赛事
 CCTV4K=CCTV4K超高清,央视4K
 CCTV8K=CCTV8K超高清
-CGTN=CGTN英语,中国国际电视台
+CGTN=CGTN英语,中国国际电视台,中国环球电视网
 CGTN纪录=CGTNDOCUMENTARY,CGTN纪录片
 CETV1=中国教育1,中国教育一台,中国教育电视台1,CETV1综合教育
 CETV2=中国教育2,中国教育二台,CETV2学习频道
