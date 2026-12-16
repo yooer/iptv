@@ -124,14 +124,10 @@
         </template>
       </DrawerSection>
 
-      <!-- 回放（用户 2026-12-09 定）：不回放 / 网关录制（要有数据盘，或允许了系统盘）/ 运营商回看（地址模板） -->
+      <!-- 回放：不回放 / 运营商回看（地址模板） -->
       <DrawerSection :title="mt('rp.title')">
         <Seg v-model="f.replay" :options="replayModes" />
         <div class="help"><Icon name="info-circle" :size="13" /><span>{{ replayHint }}</span></div>
-        <Note v-if="f.replay === 'record' && f.direct" kind="bad">{{ mt('rp.direct_no_record') }}</Note>
-        <Note v-else-if="f.replay === 'record' && rpLoaded && !rp.on" kind="warn">
-          {{ mt('rp.no_disk') }} <a href="#/m/iptv/replay" @click="emit('close')">{{ mt('rp.go_settings') }}</a>
-        </Note>
         <div v-if="f.replay === 'operator'" class="subbox form">
           <div class="fld" :class="{ 'has-err': tplErr }">
             <label for="ch-rp-url">{{ mt('rp.url') }}</label>
@@ -372,21 +368,11 @@ watch(() => f.direct, (d) => { if (d) trial.value = false })
 // 切到运营商回看时天数还是 0（原来没开回看）：填默认 3 天，和后台一致，不显示看着像错的 0
 watch(() => f.replay, (m) => { if (m === 'operator' && !f.replay_days) f.replay_days = 3 })
 
-// 回放：能不能网关录制看 GET /replay 的 on（数据盘，或允许了系统盘）
-const rp = ref({})
-const rpLoaded = ref(false)
-let recordWas = false // 打开时已经是录制的：录不了时也保留这个选项（不逼着改掉）
-async function loadReplay() {
-  rpLoaded.value = false
-  try { rp.value = await api.get('/replay') } catch { rp.value = {} }
-  rpLoaded.value = true
-}
 const replayModes = computed(() => [
   { value: '', label: mt('rp.mode_off') },
-  { value: 'record', label: mt('rp.mode_record'), disabled: f.direct || (rpLoaded.value && !rp.value.on && !recordWas) },
   { value: 'operator', label: mt('rp.mode_operator') },
 ])
-const replayHint = computed(() => (f.replay === 'record' ? mt('rp.hint_record', { days: rp.value.days || 3 }) : mt('rp.hint_' + (f.replay || 'off'))))
+const replayHint = computed(() => mt('rp.hint_' + (f.replay === 'operator' ? 'operator' : 'off')))
 // 回看地址模板：占位说明、格式检查（后端同样检查）、按模板拼出的例子
 const PH = ['url', 'start', 'end', 'start_utc', 'end_utc', 'utc', 'utcend', 'duration']
 const phList = computed(() => PH.map((k) => `{${k}} ${mt('rp.ph_' + k)}`).join('、'))
@@ -453,8 +439,7 @@ watch(() => props.open, (o) => {
   epgId.value = epgWas = c?.epg_id || ''
   newGroup.value = ''
   loadMatch(c?.id)
-  recordWas = c?.replay === 'record'
-  loadReplay()
+  if (f.replay === 'record') f.replay = ''
   error.value = ''
   nameErr.value = ''
   busy.value = false
