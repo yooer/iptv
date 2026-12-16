@@ -25,41 +25,7 @@
           <div class="sl"><b>{{ mt('vip.domain') }}</b><div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('vip.domain_hint') }}</span></div></div>
           <div class="ctl"><span class="mono">http://{{ vip.domain }}/</span></div>
         </div>
-        <!-- IPTV 服务器模式：允许访问的网段 + 回程网关（代替旁路模式和“提供播放的内网”） -->
-        <template v-if="srv">
-          <div class="srow">
-            <div class="sl"><label for="iptv-srv-nets"><b>{{ mt('srv.nets') }}</b></label>
-              <div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('srv.nets_hint', { port: f.port }) }}</span></div>
-              <div v-if="srvErr" class="err-t">{{ srvErr }}</div></div>
-            <div class="ctl set-col">
-              <textarea id="iptv-srv-nets" v-model="allowText" class="inp mono" rows="4" spellcheck="false" :placeholder="'10.23.45.0/24\n192.168.50.0/24'" />
-              <div class="help">{{ srvNote }}</div>
-              <StatusDot :level="srvLevel">{{ srvState }}</StatusDot></div>
-          </div>
-          <div class="srow">
-            <div class="sl"><label for="iptv-srv-gw"><b>{{ mt('srv.gw') }}</b></label>
-              <div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('srv.gw_hint') }}</span></div></div>
-            <div class="ctl set-col"><IpInput id="iptv-srv-gw" v-model="f.return_gw" kind="ip" :placeholder="mt('srv.gw_ph')" />
-              <div v-if="srvInfo.cross?.length" class="help" :class="{ 'warn-t': !f.return_gw }">{{ mt('srv.cross', { nets: srvInfo.cross.join('、') }) }}</div></div>
-          </div>
-        </template>
-        <!-- 旁路模式：网关旁路接在酒店原有网络里、电视盒子在外网侧时打开；路由系统只对来源网段放行输出端口和发现端口 -->
-        <div class="srow">
-          <div class="sl"><b>{{ mt('bp.title') }}</b><div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('bp.hint') }}</span></div></div>
-          <div class="ctl"><Switch v-model="f.bypass" :label="mt('bp.title')" @update:model-value="bypassToggled" />
-            <StatusDot v-if="saved.bypass" :level="bpLevel">{{ mt('bp.state_' + (bp.state || 'pending'), { port: bp.port || saved.port }) }}</StatusDot></div>
-        </div>
-        <div v-if="f.bypass && !srv" class="srow dep">
-          <div class="sl"><label for="iptv-bp-nets"><b>{{ mt('bp.nets') }}</b></label>
-            <div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('bp.nets_hint', { port: f.port }) }}</span></div>
-            <div v-if="bpErr" class="err-t">{{ bpErr }}</div></div>
-          <div class="ctl set-col">
-            <textarea id="iptv-bp-nets" v-model="netsText" class="inp mono" rows="3" spellcheck="false" :placeholder="'10.10.10.0/24\n192.168.50.20'" />
-            <div class="help">{{ mt('bp.nets_note') }}</div></div>
-        </div>
       </div>
-      <Note v-if="srv" kind="info">{{ mt('srv.note') }}</Note>
-      <Note v-if="f.bypass && !srv" kind="warn">{{ mt('bp.warn', { port: f.port }) }}</Note>
       <Note v-if="ifacesLoaded && !ifaces.length" kind="warn">{{ mt('out.no_ifaces') }}</Note>
     </Card>
     <SplashCard v-if="tab === 'out'" />
