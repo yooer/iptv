@@ -216,6 +216,7 @@ const navItems = [
   { to: '/uplinks', label: '上联线路', icon: 'link' },
   { to: '/epg', label: '节目菜单', icon: 'calendar' },
   { to: '/cf', label: '优选节点', icon: 'world' },
+  { to: '/admins', label: '账号安全', icon: 'shield-lock' },
 ]
 
 const isActive = (p) => route.path === p || route.path === '/m/iptv' + p

@@ -160,13 +160,13 @@ func main() {
 		os.Exit(1)
 	}
 	if *initPass != "" {
-		if cur, _ := auth.currentUser(); cur == nil {
+		if n, _ := auth.userCount(); n == 0 {
 			u := *initUser
 			if u == "" {
 				u = "admin"
 			}
 			if h, err := bcrypt.GenerateFromPassword([]byte(*initPass), bcrypt.DefaultCost); err == nil {
-				_ = auth.saveUser(&authUser{Username: u, PasswordHash: string(h)})
+				_ = auth.upsertUser(&authUser{Username: u, PasswordHash: string(h), Role: "admin", Enabled: true})
 			}
 		}
 	}
