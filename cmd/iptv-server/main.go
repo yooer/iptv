@@ -30,6 +30,7 @@ import (
 	"iptv/internal/logos"
 	"iptv/internal/mcast"
 	"iptv/internal/output"
+	"iptv/internal/playerbin"
 	"iptv/internal/service"
 	"iptv/internal/source"
 	"iptv/internal/video"
@@ -99,7 +100,11 @@ func main() {
 	source.Videos = svc.Videos
 	svc.LogoLib = logos.Open(filepath.Join(*dataDir, "logolib"), 0)
 	service.EPGDir = filepath.Join(*dataDir, "epg")
-	svc.PlayerDirs = []string{filepath.Join(*dataDir, "player")}
+	playerDir := filepath.Join(*dataDir, "player")
+	if err := playerbin.EnsureExtracted(playerDir); err != nil {
+		slog.Warn("释放播放器安装包失败", "err", err)
+	}
+	svc.PlayerDirs = []string{playerDir}
 	svc.DataDisk = func() (service.DataDisk, bool) {
 		var st unix.Statfs_t
 		if unix.Statfs(*dataDir, &st) != nil || st.Blocks == 0 {
