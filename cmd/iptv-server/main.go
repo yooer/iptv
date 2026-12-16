@@ -138,6 +138,7 @@ func main() {
 	goRun := func(f func()) { wg.Add(1); go func() { defer wg.Done(); f() }() }
 
 	goRun(func() { modkit.WatchDebug(ctx, "iptv") })
+	goRun(func() { logos.RunCFPicker(ctx) })
 	goRun(func() { listenOutput(ctx, out, svc) })
 	goRun(func() { listenDiscovery(ctx, disc, svc) })
 	goRun(func() { svc.Run(ctx) })

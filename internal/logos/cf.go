@@ -29,13 +29,39 @@ var cfCache struct {
 
 // PickCFIP 并发探测 Cloudflare 常用 IP 段，返回访问目标域名延迟最低的可用 IP。
 func PickCFIP(ctx context.Context, host string) string {
-	cfCache.mu.Lock()
-	if cfCache.ip != "" && time.Now().Before(cfCache.exp) {
-		ip := cfCache.ip
-		cfCache.mu.Unlock()
-		return ip
+	return pickCFIP(ctx, host, false)
+}
+
+// RefreshCFIP 强制重新测速并更新缓存中的最优 Cloudflare IP。
+func RefreshCFIP(ctx context.Context, host string) string {
+	return pickCFIP(ctx, host, true)
+}
+
+// RunCFPicker 在后台定时（每 30 分钟）自动测速并更新最优 Cloudflare IP。
+func RunCFPicker(ctx context.Context) {
+	RefreshCFIP(ctx, "gh.tool.do")
+	tk := time.NewTicker(30 * time.Minute)
+	defer tk.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tk.C:
+			RefreshCFIP(ctx, "gh.tool.do")
+		}
 	}
-	cfCache.mu.Unlock()
+}
+
+func pickCFIP(ctx context.Context, host string, force bool) string {
+	if !force {
+		cfCache.mu.Lock()
+		if cfCache.ip != "" && time.Now().Before(cfCache.exp) {
+			ip := cfCache.ip
+			cfCache.mu.Unlock()
+			return ip
+		}
+		cfCache.mu.Unlock()
+	}
 
 	type res struct {
 		ip  string
