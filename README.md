@@ -10,7 +10,31 @@
 - **内置在线台标获取**：直接从 GitHub（`fanmingming/live`）同步台标包，并自动使用 `https://gh.tool.do/...` 作为备用镜像加速下载
 - **SQLite 配置存储**：全部服务设置、频道、分组、上联线路、EPG 配置统一存储在 `/home/ZhuoQu/IPTV/data/iptv.db`（WAL 模式 + 事务提交），不使用 `.env` 文件
 
-## 方式一：Ubuntu 服务器直接安装（推荐）
+## 方式一：Ubuntu 一键在线安装（推荐）
+
+在 Ubuntu 服务器上直接执行以下任意一条命令即可完成安装并启动（自动适配直连或 `gh.tool.do` 国内镜像）：
+
+```bash
+# GitHub 直连
+curl -fsSL https://raw.githubusercontent.com/yooer/iptv/main/deploy/install.sh | sudo bash
+
+# 国内加速镜像
+curl -fsSL https://raw.gh.tool.do/yooer/iptv/main/deploy/install.sh | sudo bash
+```
+
+安装完成后可直接使用 **`iptvctl`** 管理服务：
+
+```bash
+iptvctl status      # 查看运行状态
+iptvctl start       # 启动服务
+iptvctl stop        # 停止服务
+iptvctl restart     # 重启服务
+iptvctl logs        # 查看实时日志
+iptvctl upgrade     # 在线升级（保留数据库与缓存）
+iptvctl uninstall   # 卸载服务
+```
+
+## 方式二：手动编译并安装到 Ubuntu
 
 ### 1. 构建 Linux 二进制
 
@@ -27,22 +51,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dis
 
 ```bash
 sudo bash deploy/install-ubuntu.sh ./dist/server
-```
-
-脚本会自动安装 `ffmpeg`、创建 `/home/ZhuoQu/IPTV`（`server` 二进制、`data/iptv.db` 数据库及 `cache/` 缓存数据目录）、注册并启动 `systemd` 服务。
-
-### 3. 常用运维命令
-
-```bash
-# 查看运行状态
-sudo systemctl status iptv-server
-
-# 查看实时日志
-sudo journalctl -u iptv-server -f
-
-# 如需修改启动参数（如管理端口或开启登录密码），直接编辑 systemd service 后重载
-sudo systemctl edit --full iptv-server
-sudo systemctl restart iptv-server
 ```
 
 ## 方式二：Docker 部署

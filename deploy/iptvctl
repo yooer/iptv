@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE="iptv-server"
+INSTALL_DIR="/home/ZhuoQu/IPTV"
+BIN_PATH="$INSTALL_DIR/server"
+REPO_URL="https://github.com/yooer/iptv.git"
+REPO_MIRROR="https://gh.tool.do/yooer/iptv.git"
+RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server"
+RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server"
+
+need_root() {
+  if [[ $EUID -ne 0 ]]; then
+    echo "请使用 root 权限执行: sudo iptvctl $*"
+    exit 1
+  fi
+}
+
+usage() {
+  cat <<'EOF'
+iptvctl - IPTV 调度服务管理命令行
+
+用法:
+  iptvctl start       启动服务
+  iptvctl stop        停止服务
+  iptvctl restart     重启服务
+  iptvctl status      查看服务状态
+  iptvctl logs        查看实时日志 (Ctrl+C 退出)
+  iptvctl upgrade     在线升级到最新版本 (保留数据库与缓存)
+  iptvctl uninstall   卸载服务 (保留数据目录)
+  iptvctl help        显示此帮助
+EOF
+}
+
+do_upgrade() {
+  need_root upgrade
+  local tmp_bin tmp_src
+  tmp_bin="$(mktemp)"
+  trap 'rm -f "$tmp_bin"' RETURN
+
+  echo "==> 检查预编译版本..."
+  if curl -fsSL --connect-timeout 8 "$RELEASE_URL" -o "$tmp_bin" 2>/dev/null || \
+     curl -fsSL --connect-timeout 8 "$RELEASE_MIRROR" -o "$tmp_bin" 2>/dev/null; then
+    chmod +x "$tmp_bin"
+  else
+    echo "==> 未找到预编译包，从源码编译最新版本..."
+    if ! command -v go >/dev/null 2>&1; then
+      echo "未检测到 Go 环境，请先运行在线安装脚本或安装 Go 1.26+"
+      exit 1
+    fi
+    tmp_src="$(mktemp -d)"
+    trap 'rm -rf "$tmp_bin" "$tmp_src"' RETURN
+    if ! git clone --depth 1 "$REPO_URL" "$tmp_src" 2>/dev/null; then
+      git clone --depth 1 "$REPO_MIRROR" "$tmp_src"
+    fi
+    (cd "$tmp_src" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$tmp_bin" ./cmd/iptv-server)
+  fi
+
+  systemctl stop "$SERVICE" || true
+  install -m 0755 "$tmp_bin" "$BIN_PATH"
+  systemctl start "$SERVICE"
+  echo "==> 升级完成并已重启服务！"
+  systemctl status "$SERVICE" --no-pager -n 5 || true
+}
+
+do_uninstall() {
+  need_root uninstall
+  systemctl disable --now "$SERVICE" 2>/dev/null || true
+  rm -f "/etc/systemd/system/${SERVICE}.service"
+  systemctl daemon-reload
+  rm -f "$BIN_PATH" /usr/local/bin/iptvctl
+  echo "已卸载 $SERVICE（配置与数据保留在 $INSTALL_DIR/data 和 $INSTALL_DIR/cache）"
+}
+
+cmd="${1:-help}"
+case "$cmd" in
+  start)
+    need_root start
+    systemctl start "$SERVICE"
+    echo "IPTV 服务已启动"
+    ;;
+  stop)
+    need_root stop
+    systemctl stop "$SERVICE"
+    echo "IPTV 服务已停止"
+    ;;
+  restart)
+    need_root restart
+    systemctl restart "$SERVICE"
+    echo "IPTV 服务已重启"
+    ;;
+  status)
+    systemctl status "$SERVICE" --no-pager || true
+    ;;
+  logs)
+    journalctl -u "$SERVICE" -f -n 100
+    ;;
+  upgrade)
+    do_upgrade
+    ;;
+  uninstall)
+    do_uninstall
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    echo "未知命令: $cmd"
+    usage
+    exit 1
+    ;;
+esac

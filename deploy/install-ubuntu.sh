@@ -21,8 +21,9 @@ apt-get install -y -qq ffmpeg ca-certificates
 echo "==> 创建数据、缓存与 ffmpeg 目录 ($INSTALL_DIR)..."
 mkdir -p "$INSTALL_DIR/data" "$INSTALL_DIR/cache" "$INSTALL_DIR/ffmpeg"
 
-echo "==> 安装二进制与 systemd 服务..."
+echo "==> 安装二进制、iptvctl 与 systemd 服务..."
 install -m 0755 "$BIN_PATH" "$INSTALL_DIR/server"
+install -m 0755 "$(dirname "$0")/iptvctl" /usr/local/bin/iptvctl
 cp "$(dirname "$0")/iptv-server.service" /etc/systemd/system/iptv-server.service
 
 systemctl daemon-reload
