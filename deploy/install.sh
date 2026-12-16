@@ -27,6 +27,44 @@ esac
 RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 
+pick_cf_ip() {
+  if [[ -n "${CF_IP:-}" ]]; then
+    return 0
+  fi
+  echo "==> 自动测速优选 Cloudflare IP..."
+  local tmp_res
+  tmp_res="$(mktemp)"
+  local prefixes=(
+    104.16.132 104.17.148 104.18.25 104.19.120 104.20.88 104.21.45 104.22.10 104.24.12 104.25.60 104.26.8
+    172.64.80 172.65.12 172.66.40 172.67.150 162.159.128 162.159.135 188.114.96 188.114.97 141.101.90 108.162.198
+  )
+  for pfx in "${prefixes[@]}"; do
+    local ip="${pfx}.$((RANDOM % 200 + 2))"
+    (
+      local out code t
+      out="$(curl -s -o /dev/null --connect-timeout 2 --max-time 3 \
+        --resolve "raw.gh.tool.do:443:${ip}" \
+        -w "%{http_code} %{time_total}" \
+        "https://raw.gh.tool.do/yooer/iptv/main/deploy/iptv-server.service" 2>/dev/null || true)"
+      code="${out%% *}"
+      t="${out##* }"
+      if [[ "$code" == "200" ]]; then
+        echo "${t} ${ip}" >> "$tmp_res"
+      fi
+    ) &
+  done
+  wait
+  if [[ -s "$tmp_res" ]]; then
+    CF_IP="$(sort -n "$tmp_res" | head -n1 | awk '{print $2}')"
+    local best_t
+    best_t="$(sort -n "$tmp_res" | head -n1 | awk '{print $1}')"
+    echo "    已选定最优 CF IP: $CF_IP (响应 ${best_t}s)"
+  else
+    echo "    未检测到可用 CF 节点，使用默认 DNS 解析"
+  fi
+  rm -f "$tmp_res"
+}
+
 download_fast() {
   local dst="$1"
   shift
@@ -50,6 +88,7 @@ apt-get update -qq
 apt-get install -y -qq ffmpeg curl git ca-certificates tar
 
 mkdir -p "$INSTALL_DIR/data" "$INSTALL_DIR/cache" "$INSTALL_DIR/ffmpeg"
+pick_cf_ip
 
 ensure_go() {
   if command -v go >/dev/null 2>&1; then
