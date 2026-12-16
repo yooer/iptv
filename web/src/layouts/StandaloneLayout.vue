@@ -1,45 +1,51 @@
 <template>
   <div class="zq-shell">
-    <!-- 左侧菜单栏：桌趣风格，左上角 LOGO 为“桌”字，菜单四字中文对齐 -->
-    <aside class="zq-side" aria-label="主导航">
-      <router-link to="/status" class="zq-side-brand" aria-label="桌趣 IPTV 调度中心">
-        <span class="zq-logo-box">桌</span>
-        <span class="zq-logo-name">IPTV 调度</span>
+    <!-- 左侧窄图标栏：UniFi / 桌趣风格，左上角使用桌趣品牌 LOGO -->
+    <aside class="zq-rail" aria-label="主导航">
+      <router-link to="/status" class="zq-brand" aria-label="桌趣网络">
+        <Icon name="brand-rail" :size="28" />
       </router-link>
-      <nav class="zq-side-nav">
+      <nav class="zq-rail-nav">
         <button
           v-for="item in navItems"
           :key="item.to"
           type="button"
-          class="zq-side-it"
+          class="zq-rail-it"
           :class="{ on: isActive(item.to) }"
+          :aria-label="item.label"
           @click="router.push(item.to)"
+          @mouseenter="tipOn($event, item.label)"
+          @mouseleave="tipOff"
         >
-          <Icon :name="item.icon" :size="18" />
-          <span class="zq-side-lbl">{{ item.label }}</span>
+          <Icon :name="item.icon" :size="24" />
         </button>
       </nav>
-      <div class="zq-side-foot">
+      <div class="zq-rail-nav zq-rail-foot">
         <button
           type="button"
-          class="zq-side-it"
+          class="zq-rail-it"
           :class="{ on: isActive('/settings') }"
+          aria-label="服务设置"
           @click="router.push('/settings')"
+          @mouseenter="tipOn($event, '服务设置')"
+          @mouseleave="tipOff"
         >
-          <Icon name="settings" :size="18" />
-          <span class="zq-side-lbl">服务设置</span>
+          <Icon name="settings" :size="24" />
         </button>
       </div>
     </aside>
 
-    <!-- 顶栏：页面标题 + 主题切换 + 账号与两步验证 -->
+    <div v-if="tip" class="zq-rail-tip" :style="{ top: tip.y + 'px' }">{{ tip.text }}</div>
+
+    <!-- 顶栏：桌趣网络标题 + 主题切换 + 账号与两步验证 -->
     <header class="zq-top">
       <button type="button" class="icon-btn zq-menu-btn" aria-label="菜单" @click="sheetOpen = true">
         <Icon name="list" />
       </button>
       <h1 class="zq-title">
-        <span class="grp">IPTV 调度</span><span class="sl">/</span>{{ currentLabel }}
+        <span class="grp">桌趣网络</span><span class="sl">/</span>{{ currentLabel }}
       </h1>
+      <span class="zq-tagline">IPTV 调度中心</span>
       <div class="grow" />
       <div class="zq-tb">
         <button type="button" class="icon-btn zq-theme-btn" :title="dark ? '切换到浅色' : '切换到深色'" @click="toggleTheme">
@@ -354,106 +360,20 @@ async function logout() {
 </script>
 
 <style scoped>
-.zq-shell {
-  --side-w: 152px;
-}
-.zq-side {
+.zq-rail-tip {
   position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 30;
-  width: var(--side-w);
-  display: flex;
-  flex-direction: column;
-  background: var(--rail-bg);
-  border-right: 1px solid var(--line);
-}
-.zq-side-brand {
-  height: var(--top-h);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-  color: var(--text);
-}
-.zq-logo-box {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.zq-logo-name {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-.zq-side-nav {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 10px;
-  overflow-y: auto;
-}
-.zq-side-foot {
-  padding: 10px;
-  border-top: 1px solid var(--line);
-}
-.zq-side-it {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 38px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
+  left: calc(var(--rail-w) + 8px);
+  transform: translateY(-50%);
+  z-index: 60;
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
   font-weight: 500;
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-}
-.zq-side-it:hover {
-  background: var(--surface-3);
-  color: var(--text);
-}
-.zq-side-it.on {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-  font-weight: 600;
-}
-.zq-side-lbl {
-  width: 4em;
-  text-align: justify;
-  text-align-last: justify;
   white-space: nowrap;
-}
-.zq-top {
-  left: var(--side-w);
-}
-.zq-main {
-  margin-left: var(--side-w);
-}
-@media (max-width: 768px) {
-  .zq-side {
-    display: none;
-  }
-  .zq-top {
-    left: 0;
-  }
-  .zq-main {
-    margin-left: 0;
-  }
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
 }
 .zq-page {
   max-width: 1400px;

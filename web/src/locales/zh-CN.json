@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "桌趣网关",
-    "short": "多场景一体化网络管理",
+    "name": "桌趣网络",
+    "short": "IPTV 调度中心",
     "logo": "桌趣"
   },
   "loadfail": {
