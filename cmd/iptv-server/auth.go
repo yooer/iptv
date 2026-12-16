@@ -413,18 +413,24 @@ func writeAuthErr(w http.ResponseWriter, status int, code, msg string) {
 	_ = json.NewEncoder(w).Encode(map[string]any{"code": code, "error": msg})
 }
 
+func sessionPayload(user string, configured, twoFactor bool) map[string]any {
+	return map[string]any{
+		"user": map[string]any{
+			"username":   user,
+			"role":       "admin",
+			"configured": configured,
+			"two_factor": twoFactor,
+		},
+	}
+}
+
 func (m *authManager) handleState(w http.ResponseWriter, r *http.Request) {
 	n, err := m.userCount()
 	initialized := err == nil && n > 0
 	user, configured, twoFactor, ok := m.checkRequest(r)
 	var sess any
 	if ok {
-		sess = map[string]any{
-			"user":       user,
-			"role":       "admin",
-			"configured": configured,
-			"two_factor": twoFactor,
-		}
+		sess = sessionPayload(user, configured, twoFactor)
 	}
 	modkit.JSON(w, http.StatusOK, map[string]any{
 		"initialized":   initialized,
@@ -505,7 +511,7 @@ func (m *authManager) handleSetup(w http.ResponseWriter, r *http.Request) {
 	m.logLogin(u.Username, ip, r.UserAgent(), true, "setup")
 
 	m.issueCookie(w, u.Username, true)
-	modkit.JSON(w, http.StatusOK, map[string]any{"user": u.Username, "role": "admin", "configured": true, "two_factor": false})
+	modkit.JSON(w, http.StatusOK, sessionPayload(u.Username, true, false))
 }
 
 func (m *authManager) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -556,7 +562,7 @@ func (m *authManager) handleLogin(w http.ResponseWriter, r *http.Request) {
 	m.clearFail(ip)
 	m.logLogin(u.Username, ip, r.UserAgent(), true, "success")
 	m.issueCookie(w, u.Username, req.Remember)
-	modkit.JSON(w, http.StatusOK, map[string]any{"user": u.Username, "role": "admin", "configured": true, "two_factor": false})
+	modkit.JSON(w, http.StatusOK, sessionPayload(u.Username, true, false))
 }
 
 func (m *authManager) handleLoginVerify(w http.ResponseWriter, r *http.Request) {
@@ -637,7 +643,7 @@ func (m *authManager) handleLoginVerify(w http.ResponseWriter, r *http.Request) 
 	m.clearFail(ip)
 	m.logLogin(u.Username, ip, r.UserAgent(), true, "success_2fa")
 	m.issueCookie(w, u.Username, req.Remember)
-	modkit.JSON(w, http.StatusOK, map[string]any{"user": u.Username, "role": "admin", "configured": true, "two_factor": true})
+	modkit.JSON(w, http.StatusOK, sessionPayload(u.Username, true, true))
 }
 
 func (m *authManager) handleLogout(w http.ResponseWriter, r *http.Request) {
@@ -699,7 +705,7 @@ func (m *authManager) handleSetAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m.issueCookie(w, cur.Username, true)
-	modkit.JSON(w, http.StatusOK, map[string]any{"user": cur.Username, "role": "admin", "configured": true, "two_factor": cur.TOTPEnabled})
+	modkit.JSON(w, http.StatusOK, sessionPayload(cur.Username, true, cur.TOTPEnabled))
 }
 
 func (m *authManager) handleTOTPSetup(w http.ResponseWriter, r *http.Request) {

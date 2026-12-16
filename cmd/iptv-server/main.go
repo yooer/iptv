@@ -212,6 +212,16 @@ func buildAdminHandler(svc *service.Service, auth *authManager) http.Handler {
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		modkit.JSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
+	mux.HandleFunc("GET /player.apk", func(w http.ResponseWriter, r *http.Request) {
+		p := svc.PlayerApkFile()
+		if p == "" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/vnd.android.package-archive")
+		w.Header().Set("Content-Disposition", `attachment; filename="zq-player.apk"`)
+		http.ServeFile(w, r, p)
+	})
 	auth.registerRoutes(mux)
 
 	iptvAPI := http.StripPrefix("/api/m/iptv", api.Handler(svc))

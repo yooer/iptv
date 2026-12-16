@@ -168,7 +168,7 @@ const tabs = [
   { value: 'logs', label: '登录日志' },
 ]
 const tab = ref('users')
-const me = computed(() => session.user?.user || '')
+const me = computed(() => session.user?.username || session.user?.user || '')
 
 const users = ref([])
 const bans = ref([])

@@ -226,7 +226,7 @@ const currentLabel = computed(() => {
   return all.find((x) => isActive(x.to))?.label || '运行状态'
 })
 
-const userName = computed(() => session.user?.user || 'admin')
+const userName = computed(() => session.user?.username || session.user?.user || 'admin')
 const avatarChar = computed(() => (userName.value[0] || 'A').toUpperCase())
 
 const tip = ref(null)
@@ -266,7 +266,7 @@ function openAccount() {
   userOpen.value = false
   accErr.value = ''
   acc.current = ''
-  acc.username = session.user?.user || 'admin'
+  acc.username = session.user?.username || session.user?.user || 'admin'
   acc.password = ''
   accOpen.value = true
 }
@@ -280,7 +280,7 @@ async function saveAccount() {
       username: acc.username,
       password: acc.password,
     })
-    setSession(sv)
+    setSession({ user: sv?.user ?? sv })
     accOpen.value = false
     toast('账号密码已保存')
   } catch (e) {
@@ -326,7 +326,7 @@ async function enableTfa() {
   try {
     const r = await post('/auth/totp/enable', { code: tfaCode.value })
     tfaRecovery.value = r.recovery_codes || []
-    setSession({ ...session.user, two_factor: true })
+    setSession({ user: { ...session.user, two_factor: true } })
     toast('两步验证已开启')
   } catch (e) {
     tfaErr.value = errText(e)
@@ -340,7 +340,7 @@ async function disableTfa() {
   tfaBusy.value = true
   try {
     await post('/auth/totp/disable', { password: tfaPass.value })
-    setSession({ ...session.user, two_factor: false })
+    setSession({ user: { ...session.user, two_factor: false } })
     tfaOpen.value = false
     toast('两步验证已关闭')
   } catch (e) {
