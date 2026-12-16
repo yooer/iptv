@@ -14,17 +14,6 @@
           <div class="ctl set-col"><TagInput v-model="f.http_ifaces" :options="ifaceOptions" :placeholder="mt('out.all_ifaces')" />
             <div class="help">{{ f.http_ifaces.length ? mt('out.http_some') : mt('out.http_empty') }}</div></div>
         </div>
-        <!-- 自动发现：固定地址 198.19.255.254 由路由系统在内核里转到输出端口；关闭时撤销 -->
-        <div class="srow">
-          <div class="sl"><b>{{ mt('vip.title') }}</b><div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('vip.hint') }}</span></div></div>
-          <div class="ctl"><Switch v-model="f.discover" :label="mt('vip.title')" />
-            <span class="mono">http://{{ vip.addr || '198.19.255.254' }}/</span>
-            <StatusDot :level="vipLevel">{{ mt('vip.state_' + (vip.state || 'pending'), { module: vip.module || '?' }) }}</StatusDot></div>
-        </div>
-        <div v-if="vip.domain" class="srow">
-          <div class="sl"><b>{{ mt('vip.domain') }}</b><div class="help"><Icon name="info-circle" :size="13" /><span>{{ mt('vip.domain_hint') }}</span></div></div>
-          <div class="ctl"><span class="mono">http://{{ vip.domain }}/</span></div>
-        </div>
       </div>
       <Note v-if="ifacesLoaded && !ifaces.length" kind="warn">{{ mt('out.no_ifaces') }}</Note>
     </Card>
