@@ -34,8 +34,8 @@
         </div>
       </div>
     </div>
-    <template #foot>
-      <button type="button" class="btn pri" :disabled="busy" @click="refresh">
+    <template #actions>
+      <button type="button" class="btn pri sm" :disabled="busy" @click="refresh">
         {{ busy ? '测速优选...' : '立即测速优选' }}
       </button>
     </template>

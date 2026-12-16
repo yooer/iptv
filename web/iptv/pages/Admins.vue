@@ -5,7 +5,7 @@
 
   <!-- 管理员列表 -->
   <Card v-show="tab === 'users'" title="管理员账号" icon="users" flush>
-    <template #head>
+    <template #actions>
       <button type="button" class="btn pri sm" @click="openAdd">添加管理员</button>
     </template>
     <div class="tbl-wrap">
@@ -57,7 +57,7 @@
 
   <!-- IP 封禁防护 -->
   <Card v-show="tab === 'bans'" title="防破解与 IP 封禁" sub="连续登录失败 5 次自动封禁 30 分钟" icon="shield-lock" flush>
-    <template #head>
+    <template #actions>
       <button type="button" class="btn sm" @click="banOpen = true; banIP = ''; banMin = 30; banErr = ''">手动封禁 IP</button>
     </template>
     <Empty v-if="!bans.length" icon="shield-lock" title="当前没有被封禁的 IP" sub="系统自动拦截暴力破解：10 分钟内连续失败 5 次将自动封禁 30 分钟" />
@@ -89,7 +89,7 @@
 
   <!-- 登录日志 -->
   <Card v-show="tab === 'logs'" title="后台登录日志" sub="记录每次登录尝试的来源 IP、时间与结果（保留最近 1000 条）" icon="list" flush>
-    <template #head>
+    <template #actions>
       <button type="button" class="btn sm" @click="loadLogs">刷新</button>
     </template>
     <Empty v-if="!logs.length" icon="list" title="暂无登录记录" />
