@@ -10,8 +10,8 @@ INSTALL_DIR="/home/ZhuoQu/IPTV"
 SERVICE="iptv-server"
 REPO_URL="https://github.com/yooer/iptv.git"
 REPO_MIRROR="https://gh.tool.do/yooer/iptv.git"
-RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server"
-RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server"
+RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
+RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 RAW_BASE="https://raw.githubusercontent.com/yooer/iptv/main/deploy"
 RAW_MIRROR="https://raw.gh.tool.do/yooer/iptv/main/deploy"
 GO_VER="1.26.2"
@@ -59,11 +59,9 @@ ensure_go() {
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-echo "==> 获取 IPTV 调度服务..."
-if [[ "$GOARCH" == "amd64" ]] && {
-  curl -fsSL --connect-timeout 8 "$RELEASE_URL" -o "$TMP_DIR/server" 2>/dev/null || \
-  curl -fsSL --connect-timeout 8 "$RELEASE_MIRROR" -o "$TMP_DIR/server" 2>/dev/null;
-}; then
+echo "==> 下载预编译二进制 (${GOARCH})..."
+if curl -fsSL --connect-timeout 15 "$RELEASE_URL" -o "$TMP_DIR/server" 2>/dev/null || \
+   curl -fsSL --connect-timeout 15 "$RELEASE_MIRROR" -o "$TMP_DIR/server" 2>/dev/null; then
   echo "    已下载预编译版本"
 else
   echo "==> 从 GitHub 拉取源码并编译..."
