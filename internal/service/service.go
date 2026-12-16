@@ -409,21 +409,8 @@ func (s *Service) AllowIP(ip net.IP) bool {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.Server() { // IPTV 服务器模式：未配置允许网段时放行全部私网地址（输出口已由 ListenAddrs 物理隔离）
-		prefixes := s.cfg.Settings.AllowPrefixes()
-		if len(prefixes) == 0 {
-			return ip.IsPrivate()
-		}
-		a, ok := netip.AddrFromSlice(ip.To4())
-		if !ok {
-			return false
-		}
-		for _, p := range prefixes {
-			if p.Contains(a) {
-				return true
-			}
-		}
-		return false
+	if s.Server() { // IPTV 服务器模式：放行全部私网地址（输出口已由 ListenAddrs 按网卡隔离）
+		return ip.IsPrivate()
 	}
 	if s.net == nil {
 		return ip.IsPrivate()
