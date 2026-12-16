@@ -19,6 +19,7 @@ const pageRoutes = Object.entries(iptvModule.pages).map(([name, comp]) => ({
 }))
 
 const routes = [
+  { path: '/setup', component: () => import('./views/Setup.vue'), meta: { public: true } },
   { path: '/login', component: () => import('./views/Login.vue'), meta: { public: true } },
   {
     path: '/',
@@ -39,12 +40,11 @@ const router = createRouter({ history: createWebHashHistory(), routes })
 
 export async function loadState() {
   const st = await get('/auth/state')
-  session.initialized = st.initialized !== false
-  session.setupAllowed = false
-  const savedLang = localStorage.getItem('iptv_lang')
-  session.lang = savedLang || st.lang || 'zh-CN'
-  session.languages = st.languages || ['zh-CN', 'en']
-  setLang(session.lang)
+  session.initialized = !!st.initialized
+  session.setupAllowed = !!st.setup_allowed
+  session.lang = 'zh-CN'
+  session.languages = ['zh-CN']
+  setLang('zh-CN')
   setSession(st.session)
   session.loaded = true
 }
@@ -57,6 +57,8 @@ router.beforeEach(async (to) => {
       session.loaded = false
     }
   }
+  if (!session.initialized) return to.path === '/setup' ? true : '/setup'
+  if (to.path === '/setup') return session.user ? '/status' : '/login'
   if (to.meta.public) return session.user ? '/status' : true
   if (!session.user) {
     return { path: '/login', query: to.fullPath !== '/status' ? { redirect: to.fullPath } : {} }

@@ -66,7 +66,7 @@ const codeOk = computed(() => (recovery.value ? code.value.replace(/[\s-]/g, '')
 function enter(sv) {
   setSession(sv)
   if (session.enroll2fa) { router.replace('/2fa'); return }
-  const to = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/dashboard'
+  const to = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/status'
   router.replace(to)
 }
 

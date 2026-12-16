@@ -8,9 +8,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
-	"crypto/subtle"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"flag"
 	"log/slog"
@@ -32,24 +30,25 @@ import (
 	"iptv/internal/logos"
 	"iptv/internal/mcast"
 	"iptv/internal/output"
-	"iptv/internal/replay"
 	"iptv/internal/service"
 	"iptv/internal/source"
 	"iptv/internal/video"
 	"iptv/internal/webui"
 	"iptv/pkg/modkit"
+	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/sys/unix"
 )
 
 func main() {
 	var (
-		adminAddr  = flag.String("admin", ":8080", "管理界面与 API 监听地址")
+		adminAddr  = flag.String("admin", ":443", "管理界面与 API HTTPS 监听地址")
 		dbPath     = flag.String("db", conf.DefaultPath, "SQLite 配置数据库路径")
 		dataDir    = flag.String("data", "/home/ZhuoQu/IPTV/cache", "缓存与数据目录（视频、台标、EPG、回放录像）")
 		ffDir      = flag.String("ffdir", "/home/ZhuoQu/IPTV/ffmpeg", "ffmpeg 组件目录")
+		tlsDir     = flag.String("tls-dir", "/home/ZhuoQu/IPTV/data/tls", "HTTPS 自签名证书目录")
 		ffmpegBin  = flag.String("ffmpeg", "", "ffmpeg 可执行文件路径（留空则自动从 PATH 查找）")
-		authUser   = flag.String("auth-user", "", "管理后台登录用户名（与 -auth-pass 同时为空则免登录）")
-		authPass   = flag.String("auth-pass", "", "管理后台登录密码")
+		initUser   = flag.String("auth-user", "", "可选：预置管理后台登录用户名")
+		initPass   = flag.String("auth-pass", "", "可选：预置管理后台登录密码")
 		logoRepo   = flag.String("logo-repo", "fanmingming/live", "内置在线台标 GitHub 仓库")
 		logoBranch = flag.String("logo-branch", "main", "内置在线台标 GitHub 分支")
 		logoDir    = flag.String("logo-dir", "tv", "内置在线台标目录")
@@ -101,7 +100,6 @@ func main() {
 	svc.LogoLib = logos.Open(filepath.Join(*dataDir, "logolib"), 0)
 	service.EPGDir = filepath.Join(*dataDir, "epg")
 	svc.PlayerDirs = []string{filepath.Join(*dataDir, "player")}
-	svc.Replay = replay.New()
 	svc.DataDisk = func() (service.DataDisk, bool) {
 		var st unix.Statfs_t
 		if unix.Statfs(*dataDir, &st) != nil || st.Blocks == 0 {
@@ -149,12 +147,34 @@ func main() {
 	goRun(func() { svc.RunLogos(ctx) })
 	goRun(func() { svc.RunLogoCloud(ctx) })
 	goRun(func() { svc.RunBoxes(ctx) })
-	goRun(func() { svc.RunReplay(ctx) })
 	goRun(func() { svc.RunMulticast(ctx, mcast.NewOutput(), time.Second) })
+
+	auth, err := newAuthManager(*dbPath, *dataDir)
+	if err != nil {
+		slog.Error("初始化认证数据库失败", "err", err)
+		os.Exit(1)
+	}
+	if *initPass != "" {
+		if cur, _ := auth.currentUser(); cur == nil {
+			u := *initUser
+			if u == "" {
+				u = "admin"
+			}
+			if h, err := bcrypt.GenerateFromPassword([]byte(*initPass), bcrypt.DefaultCost); err == nil {
+				_ = auth.saveUser(&authUser{Username: u, PasswordHash: string(h)})
+			}
+		}
+	}
+
+	certPath, keyPath, err := ensureTLSCert(*tlsDir)
+	if err != nil {
+		slog.Error("生成或加载 HTTPS 证书失败", "err", err)
+		os.Exit(1)
+	}
 
 	adminSrv := &http.Server{
 		Addr:    *adminAddr,
-		Handler: buildAdminHandler(svc, *authUser, *authPass),
+		Handler: buildAdminHandler(svc, auth),
 	}
 	goRun(func() {
 		<-ctx.Done()
@@ -164,13 +184,14 @@ func main() {
 	})
 
 	slog.Info("IPTV 服务已启动",
-		"admin", *adminAddr,
+		"admin_https", *adminAddr,
+		"cert", certPath,
 		"stream_port", svc.Settings().Port,
 		"db", *dbPath,
 		"data", *dataDir,
 	)
 
-	if err := adminSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := adminSrv.ListenAndServeTLS(certPath, keyPath); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		slog.Error("管理服务异常退出", "err", err)
 		cancel()
 	}
@@ -181,88 +202,21 @@ func main() {
 	slog.Info("IPTV 服务已停止")
 }
 
-func buildAdminHandler(svc *service.Service, authUser, authPass string) http.Handler {
-	authEnabled := authUser != "" || authPass != ""
-	if authEnabled && authUser == "" {
-		authUser = "admin"
-	}
-	sessions := newSessionStore()
-
+func buildAdminHandler(svc *service.Service, auth *authManager) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		modkit.JSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
-	mux.HandleFunc("GET /api/auth/state", func(w http.ResponseWriter, r *http.Request) {
-		var sess any
-		if !authEnabled {
-			sess = map[string]any{"user": "admin", "role": "admin"}
-		} else if u, ok := sessions.check(r); ok {
-			sess = map[string]any{"user": u, "role": "admin"}
-		}
-		modkit.JSON(w, http.StatusOK, map[string]any{
-			"initialized":   true,
-			"setup_allowed": false,
-			"lang":          "zh-CN",
-			"languages":     []string{"zh-CN", "en"},
-			"session":       sess,
-		})
-	})
-	mux.HandleFunc("POST /api/auth/login", func(w http.ResponseWriter, r *http.Request) {
-		if !authEnabled {
-			modkit.JSON(w, http.StatusOK, map[string]any{"user": "admin", "role": "admin"})
-			return
-		}
-		var req struct {
-			Username string `json:"username"`
-			Password string `json:"password"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			modkit.Fail(w, http.StatusBadRequest, errors.New("invalid request"))
-			return
-		}
-		uOK := subtle.ConstantTimeCompare([]byte(req.Username), []byte(authUser)) == 1
-		pOK := subtle.ConstantTimeCompare([]byte(req.Password), []byte(authPass)) == 1
-		if !uOK || !pOK {
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			w.WriteHeader(http.StatusUnauthorized)
-			_, _ = w.Write([]byte(`{"code":"auth.bad_credentials","error":"用户名或密码错误"}`))
-			return
-		}
-		tok := sessions.create(authUser)
-		http.SetCookie(w, &http.Cookie{
-			Name:     "iptv_session",
-			Value:    tok,
-			Path:     "/",
-			HttpOnly: true,
-			SameSite: http.SameSiteLaxMode,
-			MaxAge:   86400 * 7,
-		})
-		modkit.JSON(w, http.StatusOK, map[string]any{"user": authUser, "role": "admin"})
-	})
-	mux.HandleFunc("POST /api/auth/logout", func(w http.ResponseWriter, r *http.Request) {
-		sessions.delete(r)
-		http.SetCookie(w, &http.Cookie{
-			Name:     "iptv_session",
-			Value:    "",
-			Path:     "/",
-			HttpOnly: true,
-			MaxAge:   -1,
-		})
-		modkit.OK(w)
-	})
+	auth.registerRoutes(mux)
 
 	iptvAPI := http.StripPrefix("/api/m/iptv", api.Handler(svc))
 	mux.Handle("/api/m/iptv/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		user := "admin"
-		if authEnabled {
-			u, ok := sessions.check(r)
-			if !ok {
-				w.Header().Set("Content-Type", "application/json; charset=utf-8")
-				w.WriteHeader(http.StatusUnauthorized)
-				_, _ = w.Write([]byte(`{"code":"auth.unauthorized","error":"请先登录"}`))
-				return
-			}
-			user = u
+		user, _, _, ok := auth.checkRequest(r)
+		if !ok {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"code":"auth.unauthorized","error":"请先登录"}`))
+			return
 		}
 		r2 := r.Clone(r.Context())
 		r2.Header.Set(modkit.HeaderUser, user)

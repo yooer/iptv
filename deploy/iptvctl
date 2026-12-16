@@ -31,6 +31,7 @@ iptvctl - IPTV 调度服务管理命令行
   iptvctl stop        停止服务
   iptvctl restart     重启服务
   iptvctl status      查看服务状态
+  iptvctl token       查看首次安装授权 Token
   iptvctl logs        查看实时日志 (Ctrl+C 退出)
   iptvctl upgrade     在线升级到最新版本 (保留数据库与缓存)
   iptvctl uninstall   卸载服务 (保留数据目录)
@@ -104,6 +105,13 @@ case "$cmd" in
     ;;
   status)
     systemctl status "$SERVICE" --no-pager || true
+    ;;
+  token)
+    if [[ -f "$INSTALL_DIR/data/setup.token" ]]; then
+      echo "安装授权 Token: $(cat "$INSTALL_DIR/data/setup.token")"
+    else
+      echo "系统已完成安装激活（Token 已失效或不存在）"
+    fi
     ;;
   logs)
     journalctl -u "$SERVICE" -f -n 100

@@ -28,6 +28,7 @@ cp "$(dirname "$0")/iptv-server.service" /etc/systemd/system/iptv-server.service
 
 systemctl daemon-reload
 systemctl enable --now iptv-server
+sleep 1
 
 echo ""
 echo "IPTV 服务已安装并启动！"
@@ -35,7 +36,12 @@ echo "  - 安装目录: $INSTALL_DIR"
 echo "  - SQLite 配置库: $INSTALL_DIR/data/iptv.db"
 echo "  - 缓存与数据目录: $INSTALL_DIR/cache"
 echo "  - ffmpeg 组件目录: $INSTALL_DIR/ffmpeg"
-echo "  - 管理界面: http://<服务器IP>:8080"
+echo "  - HTTPS 证书目录: $INSTALL_DIR/data/tls (自签名)"
+echo "  - 管理界面: https://<服务器IP>"
 echo "  - 播放端口: 5678 (可在管理界面 -> 服务设置中修改)"
-echo "  - 查看状态: systemctl status iptv-server"
-echo "  - 查看日志: journalctl -u iptv-server -f"
+if [[ -f "$INSTALL_DIR/data/setup.token" ]]; then
+  echo "  - 安装授权 Token: $(cat "$INSTALL_DIR/data/setup.token")"
+fi
+echo "  - 查看 Token: iptvctl token"
+echo "  - 查看状态: iptvctl status"
+echo "  - 查看日志: iptvctl logs"

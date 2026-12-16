@@ -140,6 +140,7 @@ fi
 
 systemctl daemon-reload
 systemctl enable --now "$SERVICE"
+sleep 1
 
 echo ""
 echo "=================================================="
@@ -149,11 +150,16 @@ echo "  程序路径:        $INSTALL_DIR/server"
 echo "  SQLite 配置库:   $INSTALL_DIR/data/iptv.db"
 echo "  缓存与数据目录:  $INSTALL_DIR/cache"
 echo "  ffmpeg 组件目录: $INSTALL_DIR/ffmpeg"
-echo "  Web 管理界面:    http://<服务器IP>:8080"
+echo "  HTTPS 证书目录:  $INSTALL_DIR/data/tls (自签名)"
+echo "  Web 管理界面:    https://<服务器IP>"
 echo "  流媒体端口:      5678"
+if [[ -f "$INSTALL_DIR/data/setup.token" ]]; then
+  echo "  安装授权 Token:  $(cat "$INSTALL_DIR/data/setup.token")"
+fi
 echo ""
 echo "  常用管理命令:"
 echo "    iptvctl status    # 查看状态"
+echo "    iptvctl token     # 查看安装授权 Token"
 echo "    iptvctl start     # 启动服务"
 echo "    iptvctl stop      # 停止服务"
 echo "    iptvctl restart   # 重启服务"
