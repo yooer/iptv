@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"path"
 	"strings"
+	"time"
 
 	"iptv/pkg/apierr"
 )
@@ -46,6 +47,9 @@ func (l *Library) InstallGitHub(ctx context.Context, c *http.Client, repo, branc
 		dir = "tv"
 	}
 
+	if c == nil {
+		c = CFClient(ctx, 10*time.Minute)
+	}
 	var data []byte
 	var lastErr error
 	for _, u := range GitHubArchiveURLs(repo, branch) {

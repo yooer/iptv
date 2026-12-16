@@ -359,7 +359,7 @@ func (s *Service) updateLogoCloud(ctx context.Context) error {
 		repo := os.Getenv("IPTV_LOGO_REPO")
 		branch := os.Getenv("IPTV_LOGO_BRANCH")
 		dir := os.Getenv("IPTV_LOGO_DIR")
-		_, err = s.LogoLib.InstallGitHub(dctx, &http.Client{Timeout: 10 * time.Minute}, repo, branch, dir)
+		_, err = s.LogoLib.InstallGitHub(dctx, nil, repo, branch, dir)
 		if errors.Is(err, logos.ErrOff) {
 			err = nil
 		}
