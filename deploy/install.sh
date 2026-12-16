@@ -10,8 +10,6 @@ INSTALL_DIR="/home/ZhuoQu/IPTV"
 SERVICE="iptv-server"
 REPO_URL="https://github.com/yooer/iptv.git"
 REPO_MIRROR="https://gh.tool.do/yooer/iptv.git"
-RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
-RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 RAW_BASE="https://raw.githubusercontent.com/yooer/iptv/main/deploy"
 RAW_MIRROR="https://raw.gh.tool.do/yooer/iptv/main/deploy"
 GO_VER="1.26.2"
@@ -25,6 +23,9 @@ case "$ARCH" in
     exit 1
     ;;
 esac
+
+RELEASE_URL="https://github.com/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
+RELEASE_MIRROR="https://gh.tool.do/yooer/iptv/releases/latest/download/server-linux-${GOARCH}"
 
 echo "==> 安装基础依赖 (ffmpeg, curl, git, ca-certificates)..."
 apt-get update -qq
